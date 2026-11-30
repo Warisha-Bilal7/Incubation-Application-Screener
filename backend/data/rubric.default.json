@@ -57,7 +57,7 @@
       "description": "A believable way to earn money that matches who the customer is.",
       "anchors": {
         "1": "No revenue model, or 'we will figure it out later'.",
-        "3": "A revenue model is stated, but pricing or unit economics are not reasoned.",
+        "3": "A revenue model and a rough price are stated, but there is no evidence the numbers work. If pricing, who pays, or unit economics are missing, score at most 2.",
         "5": "Clear who pays, how much and how often, with a reason the numbers can work."
       },
       "hint_fields": ["business_model"]

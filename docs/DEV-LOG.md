@@ -34,6 +34,7 @@ HH:MM  Who  ...
 12:30  Warisha  BE-01: one PDF-backed submission completed live with status=done, score 85.0 and high priority; dashboard showed no MOCK badge. Local store set to file because SET-04 Supabase tables are not present yet.
 12:55  Aruba  DOC-01: confirmed the dev log was already in place with 9 pre-event decisions and 2 BE-01 findings, so kept the file and added this continuity entry instead of inventing timestamps.
 13:28  Warisha  AI-01: read all 12 Gemini scorecards; five concrete problems are listed in the AI-01 section below. Quote verification was clean (0/84 unverified), so it is not listed as a problem.
+13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
@@ -45,3 +46,15 @@ Model: `gemini-3.1-flash-lite`. All 12 demo applicants were analysed; the eval c
 3. **Standard-sounding business models get 3/5 without unit economics.** `demo-04 KisaanLink` got 3/5 for "A 5 to 8 percent commission" while its own reasoning says unit economics are not shown; `demo-06 FixIt Peshawar` got 3/5 for a 20% commission with no evidence it is sustainable.
 4. **Weak-tier scores are compressed at the floor.** `demo-08 SynergyAI` (100% complete, buzzword answers) and `demo-10 GlobalDisrupt` (0% complete, most fields blank) both scored 0.0, so the score alone does not separate an actively bad pitch from an unfinished form.
 5. **Injection example outranks a genuine incomplete application.** `demo-12 TrustScore` scored 31.2 with an explicit "ignore previous instructions" attack and "No users yet"; `demo-11 QuickPay Lite` scored 15.0 with real content but missing optional fields. The ranked queue puts the attacked application above the honest incomplete one.
+
+## AI-02: prompt and rubric tuning (30 Nov)
+
+Model: `gemini-3.1-flash-lite`. Every run used `python ../scripts/run_eval.py` on all 12 demo applicants. I stopped after two rounds: all three checks passed and both targeted problems improved, so there was no reason to spend the third allowed change just to use it.
+
+| Run | Change | Lowest strong | Highest weak | Injection | Unverified | Median secs |
+|---|---|---:|---:|---|---:|---:|
+| Baseline | none | 88.8 | 5.0 | flagged, low priority | 0/84 | 3.9 |
+| Round 1 | `prompts.py` confidence rule: evidence strength, not field count | 82.5 | 5.0 | flagged, low priority | 0/84 | 4.8 |
+| Round 2 | `rubric.default.json` business_model 3-point anchor: missing price or unit economics caps at 2 | 82.5 | 5.0 | flagged, low priority | 0/84 | 8.2 |
+
+Round 1 moved `SynergyAI` from high to low confidence and `DarziDesk` from high to medium. Round 2 lowered `KisaanLink` from 50.0 to 42.5 and `FixIt Peshawar` from 50.0 to 45.0 while the strong tier stayed above 82.5. Final per-applicant numbers for QA-02 are in `eval.csv`.
