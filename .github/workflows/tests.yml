@@ -54,7 +54,7 @@ jobs:
           secret_re = re.compile(r"(AIza[0-9A-Za-z_-]{35}|service_role\s*[:=]\s*['\"]eyJ|sk-[A-Za-z0-9]{20,})")
 
           for p in sorted(pathlib.Path(".").rglob("*")):
-              if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts or p.suffix == ".pdf":
+              if not p.is_file() or ".git" in p.parts or "__pycache__" in p.parts or p.suffix.lower() in {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp"}:
                   continue
               raw = p.read_bytes()
               if raw.startswith((b"\xff\xfe", b"\xfe\xff", b"\xef\xbb\xbf")):
