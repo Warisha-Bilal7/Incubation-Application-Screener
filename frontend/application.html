@@ -43,10 +43,10 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
+    const { $, esc, priorityBadge, statusLabel, withAuth, showError, getBlind } = ui;
     const params = new URLSearchParams(location.search);
     const id = params.get("id");
-    const blind = params.get("blind") === "1";
+    const blind = params.has("blind") ? params.get("blind") === "1" : getBlind();
     let timer;
 
     const list = (arr) => (arr && arr.length ? `<ul class="tight">${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<span class="muted">None</span>');
@@ -68,8 +68,18 @@
     function render(a) {
       const i = a.input, ev = a.evaluation;
       $("#mode").innerHTML = a.ai_mode === "mock" ? '<span class="badge badge-mock">MOCK AI</span>' : "";
-      let html = `<h1>${esc(i.startup_name)}</h1><p class="muted">${esc(i.one_liner)}</p>
-        <p class="muted">${esc(i.sector)} · ${esc(i.stage)} · Applicant: ${esc(i.founder_name)}</p>`;
+      const banner = blind
+        ? '<div id="blind-banner" class="ok" role="status">Applicant identity is hidden for fair review.</div>'
+        : "";
+      const meta = [
+        i.sector,
+        i.stage,
+        blind ? "" : (i.founder_name ? "Applicant: " + i.founder_name : ""),
+        blind ? "" : i.founder_email,
+        blind ? "" : i.organization,
+      ].filter(Boolean).map(esc).join(" · ");
+      let html = `${banner}<h1>${esc(i.startup_name)}</h1><p class="muted">${esc(i.one_liner)}</p>
+        ${meta ? `<p class="muted">${meta}</p>` : ""}`;
 
       if (a.status !== "done") {
         html += `<div class="card">${esc(statusLabel[a.status] || a.status)}${a.error ? " — " + esc(a.error) : ""}
