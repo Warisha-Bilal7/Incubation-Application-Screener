@@ -188,6 +188,7 @@ def test_deck_not_found_when_application_has_no_deck(client):
 
     assert deck_response.status_code == 404
 
+
 def test_interview_brief_returns_markdown(client):
     response = submit(client)
     assert response.status_code == 202
@@ -204,6 +205,7 @@ def test_interview_brief_returns_markdown(client):
     assert "Suggested Interview Questions" in brief.text
     assert "Red Flags" in brief.text
     assert "Missing Information" in brief.text
+
 
 def test_interview_brief_returns_404_without_evaluation(client):
     response = submit(client)

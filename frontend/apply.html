@@ -4,13 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apply · Shortlist</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
   <header class="site">
-    <a class="brand" href="index.html">Shortlist</a>
-    <a href="apply.html">Apply</a>
-    <a href="dashboard.html">Reviewer dashboard</a>
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.5" width="12" height="2.2" rx="1.1" fill="currentColor"/>
+          <rect x="2" y="6.9" width="8.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.85"/>
+          <rect x="2" y="11.3" width="5.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.7"/>
+          <path d="M10.2 11.4L11.6 12.8L14.2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>Shortlist</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="apply.html" aria-current="page">Apply</a>
+      <a href="dashboard.html">Reviewer dashboard</a>
+    </nav>
+    <div class="header-right">
+      <span id="mode"></span>
+    </div>
   </header>
   <main>
     <h1>Startup application</h1>
@@ -24,46 +44,46 @@
 
     <form id="form" class="card" novalidate>
       <h2 style="margin-top:0">The startup</h2>
-      <label for="startup_name">Startup name</label>
-      <input id="startup_name" name="startup_name" required maxlength="120">
+      <label for="startup_name">Startup name <span class="hint">Working name is fine</span></label>
+      <input id="startup_name" name="startup_name" required maxlength="120" placeholder="e.g. MedRoute KP">
 
-      <label for="one_liner">One-line description</label>
-      <input id="one_liner" name="one_liner" required maxlength="300">
+      <label for="one_liner">One-line description <span class="hint">What your product does and who it is for, in one sentence</span></label>
+      <input id="one_liner" name="one_liner" required maxlength="300" placeholder="e.g. Ambulance dispatch routing that cuts response time for district hospitals.">
 
       <div class="grid grid-2">
-        <div><label for="sector">Sector</label><input id="sector" name="sector" maxlength="80" placeholder="Healthtech, Agritech…"></div>
+        <div><label for="sector">Sector <span class="hint">optional</span></label><input id="sector" name="sector" maxlength="80" placeholder="e.g. Healthtech, Edtech, Agritech"></div>
         <div><label for="stage">Stage</label>
           <select id="stage" name="stage">
-            <option value="idea">Idea</option><option value="prototype">Prototype</option>
-            <option value="mvp">MVP</option><option value="launched">Launched</option><option value="revenue">Earning revenue</option>
+            <option value="idea">Idea (concept only)</option><option value="prototype">Prototype (early mockup or demo)</option>
+            <option value="mvp">MVP (first working version)</option><option value="launched">Launched (live with users)</option><option value="revenue">Earning revenue (paying customers)</option>
           </select></div>
       </div>
 
-      <label for="problem">Problem <span class="hint">Who has it, and how do you know it is real?</span></label>
-      <textarea id="problem" name="problem" required maxlength="4000"></textarea>
-      <label for="solution">Solution</label>
-      <textarea id="solution" name="solution" required maxlength="4000"></textarea>
-      <label for="target_customers">Target customers <span class="hint">Who pays, and how many are there?</span></label>
-      <textarea id="target_customers" name="target_customers" maxlength="3000"></textarea>
-      <label for="traction">Traction <span class="hint">Users, pilots, revenue, interviews. Numbers help.</span></label>
-      <textarea id="traction" name="traction" maxlength="3000"></textarea>
-      <label for="business_model">Business model</label>
-      <textarea id="business_model" name="business_model" maxlength="3000"></textarea>
-      <label for="team_background">Team</label>
-      <textarea id="team_background" name="team_background" maxlength="3000"></textarea>
-      <label for="ask">What do you need from the programme?</label>
-      <textarea id="ask" name="ask" maxlength="2000"></textarea>
+      <label for="problem">Problem <span class="hint">Who faces this problem, and how do you know it is real?</span></label>
+      <textarea id="problem" name="problem" required maxlength="4000" placeholder="e.g. Dispatchers at district hospitals assign ambulances by phone call and memory. In our 3-month observation at two hospitals, 41% of emergency calls waited more than 12 minutes for a vehicle to be assigned."></textarea>
+      <label for="solution">Solution <span class="hint">What you are building and how it solves the problem</span></label>
+      <textarea id="solution" name="solution" required maxlength="4000" placeholder="e.g. A web dashboard and SMS flow that shows free ambulances on a map, suggests the closest one, and logs every dispatch without new hardware."></textarea>
+      <label for="target_customers">Target customers <span class="hint">Who will pay for this, and roughly how many are there? (optional)</span></label>
+      <textarea id="target_customers" name="target_customers" maxlength="3000" placeholder="e.g. District and tehsil hospitals in KP. There are roughly 30 district hospitals in the province, each with 2 to 6 ambulances."></textarea>
+      <label for="traction">Traction <span class="hint">Users, pilots, revenue, or customer interviews so far. Real numbers help. (optional)</span></label>
+      <textarea id="traction" name="traction" maxlength="3000" placeholder="e.g. Live pilot at two hospitals since September with 612 dispatches logged. Median assignment time fell from 9 minutes to 4 minutes."></textarea>
+      <label for="business_model">Business model <span class="hint">How you plan to charge and earn revenue (optional)</span></label>
+      <textarea id="business_model" name="business_model" maxlength="3000" placeholder="e.g. Annual subscription per hospital, priced per ambulance, plus a one-time onboarding fee (currently PKR 15,000/month in pilot)."></textarea>
+      <label for="team_background">Team <span class="hint">Who is on your team and what relevant skills or experience do you bring? (optional)</span></label>
+      <textarea id="team_background" name="team_background" maxlength="3000" placeholder="e.g. Two software engineering students and a former emergency-room coordinator with 4 years of hospital dispatch experience."></textarea>
+      <label for="ask">What do you need from the programme? <span class="hint">Mentorship, pilot introductions, workspace, or funding help (optional)</span></label>
+      <textarea id="ask" name="ask" maxlength="2000" placeholder="e.g. Mentorship on public-sector sales, introductions to the provincial health department, and a desk to run pilots from."></textarea>
 
-      <label for="deck">Pitch deck <span class="hint">PDF, optional, up to 10 MB</span></label>
+      <label for="deck">Pitch deck <span class="hint">Optional PDF presentation (slides), up to 10 MB</span></label>
       <input id="deck" name="deck" type="file" accept="application/pdf">
 
       <h2>About you <span class="muted" style="font-weight:400">(hidden from the AI)</span></h2>
       <div class="grid grid-2">
-        <div><label for="founder_name">Your name</label><input id="founder_name" name="founder_name" required maxlength="120"></div>
-        <div><label for="founder_email">Email</label><input id="founder_email" name="founder_email" type="email" required maxlength="200"></div>
+        <div><label for="founder_name">Your name</label><input id="founder_name" name="founder_name" required maxlength="120" placeholder="e.g. Ayesha Khan"></div>
+        <div><label for="founder_email">Email <span class="hint">For reviewer updates</span></label><input id="founder_email" name="founder_email" type="email" required maxlength="200" placeholder="e.g. ayesha@medroutekp.pk"></div>
       </div>
-      <label for="organization">University or organisation <span class="hint">optional</span></label>
-      <input id="organization" name="organization" maxlength="160">
+      <label for="organization">University or organisation <span class="hint">Optional, if affiliated with a campus or group</span></label>
+      <input id="organization" name="organization" maxlength="160" placeholder="e.g. University of Peshawar">
 
       <div class="row" style="margin-top:20px">
         <button id="submit" class="primary" type="submit">Submit application</button>

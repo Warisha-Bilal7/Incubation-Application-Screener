@@ -4,15 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Application · Shortlist</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
   <header class="site">
-    <a class="brand" href="index.html">Shortlist</a>
-    <a href="dashboard.html">← All applications</a>
-    <span id="mode"></span>
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.5" width="12" height="2.2" rx="1.1" fill="currentColor"/>
+          <rect x="2" y="6.9" width="8.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.85"/>
+          <rect x="2" y="11.3" width="5.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.7"/>
+          <path d="M10.2 11.4L11.6 12.8L14.2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>Shortlist</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="apply.html">Apply</a>
+      <a href="dashboard.html">Reviewer dashboard</a>
+    </nav>
+    <div class="header-right">
+      <span id="mode"></span>
+    </div>
   </header>
   <main>
+    <p style="margin:0 0 12px"><a href="dashboard.html">← All applications</a></p>
     <div id="error" class="error" hidden></div>
     <div id="view"></div>
     <!-- TODO (Amir/Aruba): radar or bar chart of criteria, previous/next application buttons, print view -->
@@ -55,9 +76,9 @@
           ${a.status === "failed" ? '<div style="margin-top:8px"><button id="retry">Retry analysis</button></div>' : ""}</div>`;
       }
       if (ev) {
-        html += `<div class="card row">
-            <div><div class="muted">AI review score</div><div class="score" style="font-size:2rem">${esc(Math.round(ev.overall_score))}<span class="muted" style="font-size:1rem">/100</span></div></div>
-            <div>${priorityBadge(ev.priority)}<div class="muted">Confidence: ${esc(ev.confidence)} · Completeness: ${esc(Math.round(ev.completeness))}%</div></div>
+        html += `<div class="card row" style="gap:24px">
+            <div><div class="muted">AI review score</div><div class="score" style="font-size:2rem;line-height:1.15">${esc(Math.round(ev.overall_score))}<span class="muted" style="font-size:1rem">/100</span></div></div>
+            <div><div style="margin-bottom:6px">${priorityBadge(ev.priority)}</div><div class="muted">Confidence: ${esc(ev.confidence)} · Completeness: ${esc(Math.round(ev.completeness))}%</div></div>
           </div>`;
         if (ev.injection_detected) html += `<div class="error">Instruction-like text was found in this application and ignored by the AI. Review it manually.</div>`;
         if (ev.warnings.length) html += `<div class="error">${ev.warnings.map(esc).join("<br>")}</div>`;
