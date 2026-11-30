@@ -51,8 +51,8 @@ def main() -> int:
     except Exception as e:
         print("FAIL ", type(e).__name__, str(e)[:300])
         if names:
-            flash = [n for n in names if "flash" in n and "lite" not in n]
-            print("\nTry one of these in backend/.env, e.g.  GEMINI_MODEL=" + (flash[0] if flash else names[0]))
+            flash = [n for n in names if "flash" in n and "lite" not in n and "image" not in n and "preview" not in n]
+            print("\nTry one of these in backend/.env, e.g.  GEMINI_MODEL=" + (flash[-1] if flash else names[-1]))
         return 1
 
     print("\nNow test the full pipeline with a PDF:  python ../scripts/run_eval.py --limit 3")
