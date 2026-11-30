@@ -153,3 +153,37 @@ def test_store_persists_across_restarts(tmp_path):
     app_id = submit(c1).json()["id"]
     c2 = TestClient(create_app(make_settings(tmp_path)))
     assert c2.get(f"/api/applications/{app_id}").json()["status"] == "done"
+
+
+def test_rejects_problem_over_4000_characters(client):
+    from .conftest import VALID, submit
+
+    bad = {**VALID, "problem": "x" * 4001}
+    response = submit(client, bad)
+
+    assert response.status_code == 422
+
+
+def test_rejects_invalid_priority_filter(client):
+    response = client.get(
+        "/api/applications",
+        params={"priority": "super_high"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_deck_not_found_when_application_has_no_deck(client):
+    from .conftest import submit
+
+    response = submit(client)
+
+    assert response.status_code == 202
+
+    app_id = response.json()["id"]
+
+    deck_response = client.get(
+        f"/api/applications/{app_id}/deck"
+    )
+
+    assert deck_response.status_code == 404
