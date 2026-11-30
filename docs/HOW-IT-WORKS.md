@@ -8,7 +8,7 @@ A programme gets more applications than its team can read carefully. Shortlist t
 
 1. A founder fills in a short form and can attach a PDF pitch deck.
 2. In real Gemini mode, Gemini reads the form answers and any attached deck. It scores seven rubric items from 1 to 5 — problem, solution, market, traction, business model, team and feasibility — and gives a short reason and a supporting quote where the submission has evidence.
-3. Plain code checks each quote against the form text and the text it can extract from the PDF. An unmatched quote is marked **"quote NOT found in application"** and the page shows a warning. If more than 30% of the scores have an unmatched quote, confidence drops to low. Gemini gets one retry with the unmatched quotes listed.
+3. Plain code checks each quote against the form text and the text it can extract from the PDF. An unmatched quote is marked **"Unverified — quote NOT found verbatim in application"** and the page shows a warning. If more than 30% of the scores have an unmatched quote, confidence drops to low. Gemini gets one retry with the unmatched quotes listed.
 4. Plain code also flags instruction-like text in the submission, shows the reviewer a banner, and forces low confidence. Gemini is told to ignore instructions found inside applications.
 5. Plain code — not Gemini — calculates the 0–100 score from the rubric weights and sets a reading priority of **high, medium or low**. Reviewers see the applications ranked by that score, open a scorecard, and record their own decision: **shortlist, interview, hold or decline**. The note is optional; the reviewer's name is saved.
 
