@@ -68,7 +68,7 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const { $, esc, priorityBadge, statusLabel, withAuth, showError, getBlind, setBlind } = ui;
+    const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
     let timer;
     let initialLoaded = false;
 
@@ -298,22 +298,10 @@
       }
     }
 
-    $("#blind").checked = getBlind();
-    $("#blind").addEventListener("change", () => {
-      setBlind($("#blind").checked);
-      load();
-    });
-    ["#priority", "#sort"].forEach((s) => $(s).addEventListener("change", load));
+    ["#priority", "#sort", "#blind"].forEach((s) => $(s).addEventListener("change", load));
     $("#q").addEventListener("input", () => { clearTimeout(window._qt); window._qt = setTimeout(load, 250); });
     $("#csv").addEventListener("click", () => withAuth(() => api.downloadCsv($("#blind").checked)).catch((e) => showError($("#error"), e)));
     $("#seed").addEventListener("click", triggerSeed);
-    window.addEventListener("pageshow", () => {
-      const stored = getBlind();
-      if ($("#blind").checked !== stored) {
-        $("#blind").checked = stored;
-        load();
-      }
-    });
     load();
   </script>
 </body>
