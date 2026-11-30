@@ -62,6 +62,7 @@
         if (ev.injection_detected) html += `<div class="error">Instruction-like text was found in this application and ignored by the AI. Review it manually.</div>`;
         if (ev.warnings.length) html += `<div class="error">${ev.warnings.map(esc).join("<br>")}</div>`;
         html += `<h2>Summary</h2><p>${esc(ev.summary)}</p>
+          <p><button id="brief">Download interview brief (.md)</button></p>
           <h2>Scorecard</h2><div class="table-wrap"><table><thead><tr><th>Criterion</th><th>Score</th><th>Reasoning and evidence</th></tr></thead><tbody>${criteriaRows(ev)}</tbody></table></div>
           <div class="grid grid-2">
             <div class="card"><h2 style="margin-top:0">Strengths</h2>${list(ev.strengths)}</div>
@@ -90,6 +91,8 @@
       if (d) { $("#decision").value = d.decision; }
       const deckBtn = $("#deck");
       if (deckBtn) deckBtn.onclick = () => withAuth(() => api.openDeck(a.id)).catch((e) => showError($("#error"), e));
+      const briefBtn = $("#brief");
+      if (briefBtn) briefBtn.onclick = () => withAuth(() => api.downloadBrief(a.id)).catch((e) => showError($("#error"), e));
       const retry = $("#retry");
       if (retry) retry.onclick = async () => { await withAuth(() => api.reanalyze(a.id)); load(); };
       $("#save").onclick = async () => {
