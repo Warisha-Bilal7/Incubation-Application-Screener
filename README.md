@@ -89,3 +89,6 @@ More: [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) (plain language), [`PLANNER
 ## Licence
 
 TODO (choose one, for example MIT, and add a LICENSE file).
+MIT LicenCopyright (c) 2026 Shortlist Projectse
+Ctrl+L for agent
+  

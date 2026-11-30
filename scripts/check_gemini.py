@@ -50,9 +50,33 @@ def main() -> int:
         print("PASS ", data)
     except Exception as e:
         print("FAIL ", type(e).__name__, str(e)[:300])
-        if names:
-            flash = [n for n in names if "flash" in n and "lite" not in n]
-            print("\nTry one of these in backend/.env, e.g.  GEMINI_MODEL=" + (flash[0] if flash else names[0]))
+        # Probe fallback models automatically so the user knows which one works right now
+        candidates = [
+            "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash",
+            "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite",
+            "gemini-4-neon", "gemini-4-hydrogen", "gemini-4-carbon", "gemini-4-argon",
+        ]
+        working = None
+        print("\nProbing other available models for this key...")
+        for m in [c for c in candidates if c != s.gemini_model and (not names or c in names)]:
+            try:
+                r = client.models.generate_content(
+                    model=m,
+                    contents='Return JSON {"ok": true, "word": "ready"}',
+                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0),
+                )
+                json.loads(r.text)
+                print(f"  PASS  {m}")
+                if not working:
+                    working = m
+                    break
+            except Exception as err:
+                print(f"  skip  {m}: {type(err).__name__} ({str(err)[:80]})")
+        if working:
+            print(f"\nSet this in backend/.env:\n  GEMINI_MODEL={working}")
+        elif names:
+            flash = [n for n in names if "flash" in n and "lite" not in n and "image" not in n and "preview" not in n]
+            print("\nTry one of these in backend/.env, e.g.  GEMINI_MODEL=" + (flash[-1] if flash else names[-1]))
         return 1
 
     print("\nNow test the full pipeline with a PDF:  python ../scripts/run_eval.py --limit 3")

@@ -15,7 +15,7 @@ def _flag(name: str, default: bool) -> bool:
 @dataclass
 class Settings:
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-3.8-flash"
     ai_mode: str = "auto"  # auto | mock | gemini
     store_backend: str = "file"  # file | supabase
     data_dir: Path = BACKEND_ROOT / "data" / "runtime"
@@ -48,7 +48,7 @@ def get_settings() -> Settings:
         data_dir = BACKEND_ROOT / data_dir
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-flash-latest").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
         ai_mode=os.getenv("AI_MODE", "auto").strip().lower(),
         store_backend=os.getenv("STORE_BACKEND", "file").strip().lower(),
         data_dir=data_dir,
