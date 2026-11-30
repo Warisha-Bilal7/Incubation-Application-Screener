@@ -187,3 +187,38 @@ def test_deck_not_found_when_application_has_no_deck(client):
     )
 
     assert deck_response.status_code == 404
+
+def test_interview_brief_returns_markdown(client):
+    response = submit(client)
+    assert response.status_code == 202
+
+    app_id = response.json()["id"]
+
+    brief = client.get(f"/api/applications/{app_id}/brief")
+
+    assert brief.status_code == 200
+    assert "text/markdown" in brief.headers["content-type"]
+    assert "# Interview Brief:" in brief.text
+    assert "Startup Overview" in brief.text
+    assert "Riskiest Assumptions" in brief.text
+    assert "Suggested Interview Questions" in brief.text
+    assert "Red Flags" in brief.text
+    assert "Missing Information" in brief.text
+
+def test_interview_brief_returns_404_without_evaluation(client):
+    response = submit(client)
+    assert response.status_code == 202
+
+    app_id = response.json()["id"]
+
+    # Get the application from the store
+    application = client.app.state.c.store.get_application(app_id)
+
+    # Remove its evaluation
+    application.evaluation = None
+    client.app.state.c.store.save_application(application)
+
+    # The brief endpoint should return 404
+    brief = client.get(f"/api/applications/{app_id}/brief")
+
+    assert brief.status_code == 404
