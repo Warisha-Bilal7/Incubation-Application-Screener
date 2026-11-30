@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true">
@@ -32,12 +33,12 @@
       <span id="mode"></span>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h1>Startup application</h1>
     <p class="muted">Your name and email are hidden from the AI. Only the startup details and your deck are analysed, and a person makes the final decision.</p>
 
-    <div id="error" class="error" hidden></div>
-    <div id="done" class="ok" hidden>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div id="done" class="ok" role="status" hidden>
       Application received. Reference: <b id="ref"></b>. The reviewers will take it from here.
       <div style="margin-top:8px"><a href="apply.html">Submit another</a></div>
     </div>

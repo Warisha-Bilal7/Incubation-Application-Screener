@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true">
@@ -32,11 +33,11 @@
       <span id="mode"></span>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h1>Applications</h1>
     <p class="muted">Ranked by AI review score. The score decides reading order only; a reviewer decides every outcome.</p>
 
-    <div id="error" class="error" hidden></div>
+    <div id="error" class="error" role="alert" hidden></div>
     <div id="stats" class="stats" aria-live="polite"></div>
 
     <div class="row card toolbar" style="margin-bottom:16px">
@@ -52,11 +53,12 @@
       <button id="seed" title="Loads 12 demo applicants (development only)">Load demo data</button>
     </div>
 
-    <p id="sync-status" class="sync-note" hidden></p>
+    <p id="sync-status" class="sync-note" role="status" hidden></p>
 
     <div id="table-wrap" class="table-wrap">
       <table>
-        <thead><tr><th>Startup</th><th>Founder</th><th>Score</th><th>Priority</th><th>Confidence</th><th>Flags</th><th>Decision</th></tr></thead>
+        <caption class="visually-hidden">Applications ranked by review score</caption>
+        <thead><tr><th scope="col">Startup</th><th scope="col">Founder</th><th scope="col">Score</th><th scope="col">Priority</th><th scope="col">Confidence</th><th scope="col">Flags</th><th scope="col">Decision</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>

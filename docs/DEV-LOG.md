@@ -37,6 +37,7 @@ HH:MM  Who  ...
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
 14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
+14:21  Hafsa  FE-07: added skip links, stronger focus rings, labelled panels and table headers, and narrow-width/zoom overflow fixes across all pages; Lighthouse accessibility scored 100 on all four pages, and #73 was opened for JS focus restoration after re-renders.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
@@ -78,3 +79,17 @@ For `riverloop_deck.pdf`, Gemini used the deck-only quotes "Irrigation cost fell
 **Image-only slides are expected to be unverifiable.** `zarra_image_deck.pdf` contains one rendered image: pypdf extracts 0 characters, so `verify_quote` has no deck text to match against. Gemini still read the slide visually — its summary mentioned "pilot revenue", which was not in the form — but a quote copied from that slide cannot be marked verified. The analysis took two attempts: the retry path only runs when a quote fails verification, and the final scorecard used only form quotes, so it ended with 0 unverified quotes. This is expected behaviour, not a failure. The two generated decks are temporary test files and were not committed. No submission failed, so no GitHub issue was opened.
 
 **Test note:** a concurrent BE-03 change in `backend/tests/test_api.py` added two `/brief` tests, and one fails because that endpoint is still missing (already tracked in issue #23). I left that file untouched and uncommitted. `python -m pytest -q -k 'not interview_brief'` passed 46 tests with 2 deselected.
+
+## FE-07: accessibility pass (30 Nov)
+
+Fixes made (HTML/CSS only; no backend or JS logic changed):
+
+- Added a **Skip to content** link as the first focusable item on `index.html`, `apply.html`, `dashboard.html` and `application.html`, with a matching `id="main"` target on each page. The link is off-screen until focused.
+- Increased `:focus-visible` outlines from 2px to 3px with a 2px offset, and added the index page's missing `/favicon.svg` link (it was causing a 404 console error).
+- Added `role="alert"` to error panels, `role="status"` to the success and sync-status panels, a visually hidden table caption with `scope="col"` headers, a labelled region around the application detail view, and a real `nav` landmark on the landing page. All form inputs, selects and textareas already had labels or `aria-label`; the audit found none missing.
+- Let the mock badge wrap and let the header-right shrink so it cannot force horizontal scroll on narrow screens; changed desktop table overflow from `clip` to `auto` so wide tables can be scrolled by keyboard, and disabled sticky table headers at narrow desktop widths where the header wraps.
+- Checked contrast mathematically in both themes: muted text, hints, badges, error/success panels and evidence labels all clear WCAG AA 4.5:1; no colour tokens needed changing.
+
+Verification: `python -m pytest -q` passed 48 tests. Headless Chrome checks found no horizontal overflow at 305–1009px CSS widths (including 640px and 641px, the 200%-zoom equivalent on a 1280px desktop), the skip link was first in the Tab order and visible on focus, and there were no console errors after the favicon fix. Lighthouse accessibility was **100/100** on all four pages (`apply` and `dashboard` were the required pages; best practices also 100). The in-app browser was disconnected, so headless Chrome and the Lighthouse CLI were used instead.
+
+Issues opened: **#73** — restore keyboard focus after dynamic re-renders (`Save decision`, `Retry analysis`, and the apply success state). This needs JS focus management and was outside the HTML/CSS-only pass. It is labelled `frontend`, `bug`, `owner:amir` (Amir is not a GitHub assignee on this repo, so `owner:amir` is the existing assignment convention). No other issues were opened; inline validation/counters remain tracked in #26.
