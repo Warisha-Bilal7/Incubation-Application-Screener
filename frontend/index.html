@@ -5,21 +5,210 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shortlist: application triage for incubators</title>
   <link rel="stylesheet" href="css/base.css">
+  <style>
+    body.landing {
+      --bg: #f6f5fa;
+      --surface: #ffffff;
+      --text: #1e1b3a;
+      --muted: #565175;
+      --border: #e2ddf5;
+      --accent: #221d42;
+      --accent-contrast: #ffffff;
+      --lavender-soft: #f1effc;
+      --periwinkle: #dcd7fa;
+      --lilac: #cfc6f7;
+    }
+
+    body.landing header.site {
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom-color: var(--border);
+    }
+
+    body.landing main {
+      max-width: 1040px;
+      padding: 28px 20px 72px;
+    }
+
+    .hero-panel {
+      background: linear-gradient(180deg, #f3f1fd 0%, #e4e0fb 58%, #d2caf7 100%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 56px 28px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(34, 29, 66, 0.06);
+    }
+
+    .hero-panel h1 {
+      font-size: clamp(1.75rem, 4vw, 2.55rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 18ch;
+      margin: 0 auto 14px;
+      color: var(--text);
+    }
+
+    .hero-panel p {
+      max-width: 58ch;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    body.landing .btn {
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-weight: 600;
+      border-color: #d6cff3;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+    }
+
+    body.landing .btn.primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .section-block {
+      margin-top: 40px;
+    }
+
+    .section-block h2 {
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      margin: 0 0 16px;
+      color: var(--text);
+    }
+
+    .steps-grid {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .step-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f2fc 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(34, 29, 66, 0.04);
+    }
+
+    .step-num {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: #e9e5fb;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .rai-box {
+      margin-top: 32px;
+      background: linear-gradient(135deg, #221d42 0%, #30285c 100%);
+      color: #ffffff;
+      border: 1px solid #3c3370;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 28px rgba(34, 29, 66, 0.14);
+    }
+
+    .rai-box h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: #ffffff;
+    }
+
+    .rai-box ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+      color: #e6e2fa;
+    }
+
+    @media (max-width: 640px) {
+      body.landing main {
+        padding: 18px 16px 48px;
+      }
+
+      .hero-panel {
+        padding: 36px 20px;
+        border-radius: 20px;
+      }
+
+      .rai-box {
+        padding: 22px 20px;
+      }
+    }
+  </style>
 </head>
-<body>
+<body class="landing">
   <header class="site">
     <a class="brand" href="index.html">Shortlist</a>
     <a href="apply.html">Apply</a>
     <a href="dashboard.html">Reviewer dashboard</a>
   </header>
   <main>
-    <h1>Read the strongest applications first.</h1>
-    <p class="muted">Shortlist reads each startup application against your program's rubric, scores it with evidence quotes you can check, and ranks the pile so reviewers start with the applications that matter. People make every decision.</p>
-    <!-- TODO (Amir): hero section, how-it-works in 3 steps, and the "human decides" message -->
-    <div class="row" style="margin-top:24px">
-      <a class="btn primary" href="apply.html">Submit an application</a>
-      <a class="btn" href="dashboard.html">Open reviewer dashboard</a>
-    </div>
+    <section class="hero-panel" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Read the strongest startup applications first.</h1>
+      <p>Shortlist scores startup applications against your program's rubric using evidence quotes from the submission, then ranks them so reviewers start with the strongest ones.</p>
+      <div class="row hero-actions">
+        <a class="btn primary" href="apply.html">Submit an application</a>
+        <a class="btn" href="dashboard.html">Open reviewer dashboard</a>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="steps-heading">
+      <h2 id="steps-heading">How it works</h2>
+      <ol class="steps-grid">
+        <li class="step-card">
+          <span class="step-num">Step 1</span>
+          <h3>Submit</h3>
+          <p>Founders submit a short application form and an optional PDF pitch deck.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">Step 2</span>
+          <h3>AI scorecard with evidence</h3>
+          <p>The AI scores each rubric criterion and quotes the application text behind each score.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">Step 3</span>
+          <h3>A person decides</h3>
+          <p>Reviewers inspect the ranked dashboard and scorecards, then make every final decision.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="rai-box" aria-labelledby="responsible-ai-heading">
+      <h2 id="responsible-ai-heading">Responsible AI</h2>
+      <ul>
+        <li>Applicant identity is hidden from the AI.</li>
+        <li>Every score shows an evidence quote you can check.</li>
+        <li>People make every decision.</li>
+      </ul>
+    </section>
   </main>
   <script src="js/config.js"></script>
 </body>
