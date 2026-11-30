@@ -30,4 +30,5 @@ Format: `HH:MM  Who  Decision or finding, and why`
 
 ```
 HH:MM  Who  ...
+14:23  Copilot  Mock-only validation: a simulated invalid-key `AnalysisError` left the application `failed` with a readable error; retry recovered it to `done`. Five quick mock submissions all returned 202 (no local 429). No code change was needed. A live Gemini-key and provider-quota check was not run because no key is configured in this environment; the mock results do not establish Gemini quota behavior.
 ```
