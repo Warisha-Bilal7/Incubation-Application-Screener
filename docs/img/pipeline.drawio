@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" modified="2026-11-30T00:00:00.000Z" agent="OpenCode" version="24.7.17" type="device">
+  <diagram id="shortlist-pipeline" name="Pipeline">
+    <mxGraphModel dx="1680" dy="700" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1680" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="s1" value="INPUT&#10;Founder submits a short form and, if they have one, a PDF pitch deck." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f1fb;strokeColor=#2a5d8f;align=left;verticalAlign=top;spacing=14;spacingTop=34;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="25" y="120" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="AI&#10;Gemini scores the seven rubric items (1-5) and gives a short evidence quote for each." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1fb;strokeColor=#3c4d9e;align=left;verticalAlign=top;spacing=14;spacingTop=34;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="370" y="120" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="CODE&#10;Plain code checks the quotes, flags instruction-like text and gives Gemini one retry on unmatched quotes." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf6ee;strokeColor=#2f7d4f;align=left;verticalAlign=top;spacing=14;spacingTop=34;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="715" y="120" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="CODE&#10;Plain code works out the 0-100 score and the high / medium / low reading priority. Gemini does not set either." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf6ee;strokeColor=#2f7d4f;align=left;verticalAlign=top;spacing=14;spacingTop=34;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="120" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="s5" value="PERSON&#10;A reviewer reads the scorecard, then records their own decision: shortlist, interview, hold or decline." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf1e3;strokeColor=#a35f16;align=left;verticalAlign=top;spacing=14;spacingTop=34;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="1405" y="120" width="290" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s2" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
