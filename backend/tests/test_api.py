@@ -1,4 +1,6 @@
 """API tests with the mock analyzer. Background tasks run before TestClient returns."""
+from app.seed import load_demo_applications
+
 from .conftest import SAMPLE_PDF, VALID, make_settings, submit
 
 
@@ -57,9 +59,9 @@ def test_oversize_deck_rejected(tmp_path):
 
 
 def test_seed_sorting_filters_and_blind_mode(client):
-    assert client.post("/api/dev/seed").json()["created"] == 12
+    assert client.post("/api/dev/seed").json()["created"] == len(load_demo_applications())
     items = client.get("/api/applications").json()["items"]
-    assert len(items) == 12 and all(i["status"] == "done" for i in items)
+    assert len(items) == len(load_demo_applications()) and all(i["status"] == "done" for i in items)
     scores = [i["overall_score"] for i in items]
     assert scores == sorted(scores, reverse=True)
     # idempotent
@@ -93,7 +95,7 @@ def test_decision_flow_and_reanalyze_keeps_decision(client):
     d = client.get("/api/applications/demo-04").json()
     assert d["status"] == "done" and d["decision"]["note"] == "Strong fit"
     assert client.get("/api/applications", params={"decision": "interview"}).json()["total"] == 1
-    assert client.get("/api/applications", params={"decision": "undecided"}).json()["total"] == 11
+    assert client.get("/api/applications", params={"decision": "undecided"}).json()["total"] == len(load_demo_applications()) - 1
 
 
 def test_404s(client):
@@ -105,8 +107,9 @@ def test_404s(client):
 def test_stats(client):
     client.post("/api/dev/seed")
     s = client.get("/api/stats").json()
-    assert s["total"] == 12 and sum(s["by_priority"].values()) == 12
-    assert s["estimated_minutes_saved"] == 12 * (15 - 3)
+    n = len(load_demo_applications())
+    assert s["total"] == n and sum(s["by_priority"].values()) == n
+    assert s["estimated_minutes_saved"] == n * (15 - 3)
     assert "assumption_note" in s
 
 
@@ -114,7 +117,7 @@ def test_csv_export(client):
     client.post("/api/dev/seed")
     txt = client.get("/api/export.csv", params={"blind": "true"}).text
     lines = txt.strip().splitlines()
-    assert len(lines) == 13 and lines[0].startswith("id,startup,founder")
+    assert len(lines) == len(load_demo_applications()) + 1 and lines[0].startswith("id,startup,founder")
     assert "Demo Founder" not in txt
 
 
@@ -155,6 +158,40 @@ def test_store_persists_across_restarts(tmp_path):
     assert c2.get(f"/api/applications/{app_id}").json()["status"] == "done"
 
 
+def test_rejects_problem_over_4000_characters(client):
+    from .conftest import VALID, submit
+
+    bad = {**VALID, "problem": "x" * 4001}
+    response = submit(client, bad)
+
+    assert response.status_code == 422
+
+
+def test_rejects_invalid_priority_filter(client):
+    response = client.get(
+        "/api/applications",
+        params={"priority": "super_high"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_deck_not_found_when_application_has_no_deck(client):
+    from .conftest import submit
+
+    response = submit(client)
+
+    assert response.status_code == 202
+
+    app_id = response.json()["id"]
+
+    deck_response = client.get(
+        f"/api/applications/{app_id}/deck"
+    )
+
+    assert deck_response.status_code == 404
+
+
 def test_interview_brief_returns_markdown(client):
     response = submit(client)
     assert response.status_code == 202
@@ -189,4 +226,4 @@ def test_interview_brief_returns_404_without_evaluation(client):
     # The brief endpoint should return 404
     brief = client.get(f"/api/applications/{app_id}/brief")
 
-    assert brief.status_code == 4
+    assert brief.status_code == 404
