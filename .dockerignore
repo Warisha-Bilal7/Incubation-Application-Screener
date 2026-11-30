@@ -1,0 +1,11 @@
+.git
+.github
+.pytest_cache
+**/__pycache__
+**/.env
+backend/.env
+backend/data/*.db
+docs
+eval
+mocks
+frontend-starter
