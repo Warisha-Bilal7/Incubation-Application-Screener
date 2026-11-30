@@ -4,14 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard · Shortlist</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
   <header class="site">
-    <a class="brand" href="index.html">Shortlist</a>
-    <a href="apply.html">Apply</a>
-    <a href="dashboard.html">Reviewer dashboard</a>
-    <span id="mode"></span>
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.5" width="12" height="2.2" rx="1.1" fill="currentColor"/>
+          <rect x="2" y="6.9" width="8.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.85"/>
+          <rect x="2" y="11.3" width="5.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.7"/>
+          <path d="M10.2 11.4L11.6 12.8L14.2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>Shortlist</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="apply.html">Apply</a>
+      <a href="dashboard.html" aria-current="page">Reviewer dashboard</a>
+    </nav>
+    <div class="header-right">
+      <span id="mode"></span>
+    </div>
   </header>
   <main>
     <h1>Applications</h1>
@@ -20,15 +39,15 @@
     <div id="error" class="error" hidden></div>
     <div id="stats" class="stats"></div>
 
-    <div class="row card" style="margin-bottom:12px">
-      <input id="q" type="search" placeholder="Search startup or sector" style="min-width:200px">
+    <div class="row card" style="margin-bottom:16px">
+      <input id="q" class="toolbar-search" type="search" placeholder="Search startup or sector">
       <select id="priority">
         <option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
       </select>
       <select id="sort">
         <option value="score">Highest score</option><option value="newest">Newest</option><option value="name">Name A–Z</option>
       </select>
-      <label style="margin:0;font-weight:500"><input id="blind" type="checkbox" style="width:auto"> Blind review (hide applicant identity)</label>
+      <label class="check-inline"><input id="blind" type="checkbox"> <span>Blind review (hide identity)</span></label>
       <button id="csv">Export CSV</button>
       <button id="seed" title="Loads 12 demo applicants (development only)">Load demo data</button>
     </div>
