@@ -37,6 +37,7 @@ HH:MM  Who  ...
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
 14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
+14:14  Aruba  FE-06: apply form now checks required fields, minimums, maximums and email format before any POST; inline errors, character counters and a disabled submit button give feedback while the API call is in flight.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
@@ -78,3 +79,9 @@ For `riverloop_deck.pdf`, Gemini used the deck-only quotes "Irrigation cost fell
 **Image-only slides are expected to be unverifiable.** `zarra_image_deck.pdf` contains one rendered image: pypdf extracts 0 characters, so `verify_quote` has no deck text to match against. Gemini still read the slide visually — its summary mentioned "pilot revenue", which was not in the form — but a quote copied from that slide cannot be marked verified. The analysis took two attempts: the retry path only runs when a quote fails verification, and the final scorecard used only form quotes, so it ended with 0 unverified quotes. This is expected behaviour, not a failure. The two generated decks are temporary test files and were not committed. No submission failed, so no GitHub issue was opened.
 
 **Test note:** a concurrent BE-03 change in `backend/tests/test_api.py` added two `/brief` tests, and one fails because that endpoint is still missing (already tracked in issue #23). I left that file untouched and uncommitted. `python -m pytest -q -k 'not interview_brief'` passed 46 tests with 2 deselected.
+
+## FE-06: apply form validation and success state (30 Nov)
+
+- Added client-side checks copied from `API-CONTRACT.md`: required fields, minimums, maximums, valid email and the 10 MB deck cap. Invalid submissions show inline messages written with `textContent`, set `aria-invalid`, focus the first bad field and make no API call; a 422 response also marks the rejected fields inline.
+- Added live character counters to the seven long text fields. The submit button stays disabled with "Submitting…" until the API answers, then is restored on both success and error. A successful submission writes the returned id to `#ref` with `textContent`.
+- Verification: `python -m pytest -q` in `backend/` passed 48 tests, including after merging current `main`. The sub-agent checked the script with `node --check` and a DOM shim (empty submit: 6 inline errors, no API call, focus on first invalid field; invalid email and over-max values blocked; API error restored the button). The main agent then confirmed in the in-app browser on mock mode: empty submit showed all six messages with no POST and focused `startup_name`; the button was disabled with "Submitting…" while the request ran; a valid submit returned a reference id and restored the button; no console errors. `apply.html` has no `innerHTML`.
