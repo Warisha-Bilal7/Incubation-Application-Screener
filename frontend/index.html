@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shortlist: application triage for incubators</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <style>
     body.landing {
@@ -22,6 +23,12 @@
     body.landing header.site {
       background: rgba(255, 255, 255, 0.9);
       border-bottom-color: var(--border);
+    }
+
+    body.landing header.site .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
     }
 
     body.landing main {
@@ -165,12 +172,15 @@
   </style>
 </head>
 <body class="landing">
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <a class="brand" href="index.html">Shortlist</a>
-    <a href="apply.html">Apply</a>
-    <a href="dashboard.html">Reviewer dashboard</a>
+    <nav class="header-links" aria-label="Primary">
+      <a href="apply.html">Apply</a>
+      <a href="dashboard.html">Reviewer dashboard</a>
+    </nav>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero-panel" aria-labelledby="hero-heading">
       <h1 id="hero-heading">Read the strongest startup applications first.</h1>
       <p>Shortlist scores startup applications against your program's rubric using evidence quotes from the submission, then ranks them so reviewers start with the strongest ones.</p>

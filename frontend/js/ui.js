@@ -32,5 +32,13 @@
     el.hidden = false;
   }
 
-  window.ui = { esc, $, $$, priorityBadge, statusLabel, withAuth, showError };
+  const BLIND_KEY = "shortlist_blind_review";
+  const getBlind = () => {
+    try { return sessionStorage.getItem(BLIND_KEY) === "1"; } catch (e) { return false; }
+  };
+  const setBlind = (on) => {
+    try { sessionStorage.setItem(BLIND_KEY, on ? "1" : "0"); } catch (e) {}
+  };
+
+  window.ui = { esc, $, $$, priorityBadge, statusLabel, withAuth, showError, getBlind, setBlind };
 })();

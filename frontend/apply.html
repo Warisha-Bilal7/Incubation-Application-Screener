@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true">
@@ -32,12 +33,12 @@
       <span id="mode"></span>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h1>Startup application</h1>
     <p class="muted">Your name and email are hidden from the AI. Only the startup details and your deck are analysed, and a person makes the final decision.</p>
 
-    <div id="error" class="error" hidden></div>
-    <div id="done" class="ok" hidden>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div id="done" class="ok" role="status" hidden>
       Application received. Reference: <b id="ref"></b>. The reviewers will take it from here.
       <div style="margin-top:8px"><a href="apply.html">Submit another</a></div>
     </div>
@@ -45,13 +46,15 @@
     <form id="form" class="card" novalidate>
       <h2 style="margin-top:0">The startup</h2>
       <label for="startup_name">Startup name <span class="hint">Working name is fine</span></label>
-      <input id="startup_name" name="startup_name" required maxlength="120" placeholder="e.g. MedRoute KP">
+      <input id="startup_name" name="startup_name" required maxlength="120" placeholder="e.g. MedRoute KP" aria-describedby="startup_name-error">
+      <span class="field-error" id="startup_name-error" hidden></span>
 
       <label for="one_liner">One-line description <span class="hint">What your product does and who it is for, in one sentence</span></label>
-      <input id="one_liner" name="one_liner" required maxlength="300" placeholder="e.g. Ambulance dispatch routing that cuts response time for district hospitals.">
+      <input id="one_liner" name="one_liner" required maxlength="300" placeholder="e.g. Ambulance dispatch routing that cuts response time for district hospitals." aria-describedby="one_liner-error">
+      <span class="field-error" id="one_liner-error" hidden></span>
 
       <div class="grid grid-2">
-        <div><label for="sector">Sector <span class="hint">optional</span></label><input id="sector" name="sector" maxlength="80" placeholder="e.g. Healthtech, Edtech, Agritech"></div>
+        <div><label for="sector">Sector <span class="hint">optional</span></label><input id="sector" name="sector" maxlength="80" placeholder="e.g. Healthtech, Edtech, Agritech" aria-describedby="sector-error"><span class="field-error" id="sector-error" hidden></span></div>
         <div><label for="stage">Stage</label>
           <select id="stage" name="stage">
             <option value="idea">Idea (concept only)</option><option value="prototype">Prototype (early mockup or demo)</option>
@@ -60,36 +63,51 @@
       </div>
 
       <label for="problem">Problem <span class="hint">Who faces this problem, and how do you know it is real?</span></label>
-      <textarea id="problem" name="problem" required maxlength="4000" placeholder="e.g. Dispatchers at district hospitals assign ambulances by phone call and memory. In our 3-month observation at two hospitals, 41% of emergency calls waited more than 12 minutes for a vehicle to be assigned."></textarea>
+      <textarea id="problem" name="problem" required maxlength="4000" placeholder="e.g. Dispatchers at district hospitals assign ambulances by phone call and memory. In our 3-month observation at two hospitals, 41% of emergency calls waited more than 12 minutes for a vehicle to be assigned." aria-describedby="problem-counter problem-error"></textarea>
+      <span class="field-counter" id="problem-counter">0 / 4000 characters (minimum 10)</span>
+      <span class="field-error" id="problem-error" hidden></span>
       <label for="solution">Solution <span class="hint">What you are building and how it solves the problem</span></label>
-      <textarea id="solution" name="solution" required maxlength="4000" placeholder="e.g. A web dashboard and SMS flow that shows free ambulances on a map, suggests the closest one, and logs every dispatch without new hardware."></textarea>
+      <textarea id="solution" name="solution" required maxlength="4000" placeholder="e.g. A web dashboard and SMS flow that shows free ambulances on a map, suggests the closest one, and logs every dispatch without new hardware." aria-describedby="solution-counter solution-error"></textarea>
+      <span class="field-counter" id="solution-counter">0 / 4000 characters (minimum 10)</span>
+      <span class="field-error" id="solution-error" hidden></span>
       <label for="target_customers">Target customers <span class="hint">Who will pay for this, and roughly how many are there? (optional)</span></label>
-      <textarea id="target_customers" name="target_customers" maxlength="3000" placeholder="e.g. District and tehsil hospitals in KP. There are roughly 30 district hospitals in the province, each with 2 to 6 ambulances."></textarea>
+      <textarea id="target_customers" name="target_customers" maxlength="3000" placeholder="e.g. District and tehsil hospitals in KP. There are roughly 30 district hospitals in the province, each with 2 to 6 ambulances." aria-describedby="target_customers-counter target_customers-error"></textarea>
+      <span class="field-counter" id="target_customers-counter">0 / 3000 characters</span>
+      <span class="field-error" id="target_customers-error" hidden></span>
       <label for="traction">Traction <span class="hint">Users, pilots, revenue, or customer interviews so far. Real numbers help. (optional)</span></label>
-      <textarea id="traction" name="traction" maxlength="3000" placeholder="e.g. Live pilot at two hospitals since September with 612 dispatches logged. Median assignment time fell from 9 minutes to 4 minutes."></textarea>
+      <textarea id="traction" name="traction" maxlength="3000" placeholder="e.g. Live pilot at two hospitals since September with 612 dispatches logged. Median assignment time fell from 9 minutes to 4 minutes." aria-describedby="traction-counter traction-error"></textarea>
+      <span class="field-counter" id="traction-counter">0 / 3000 characters</span>
+      <span class="field-error" id="traction-error" hidden></span>
       <label for="business_model">Business model <span class="hint">How you plan to charge and earn revenue (optional)</span></label>
-      <textarea id="business_model" name="business_model" maxlength="3000" placeholder="e.g. Annual subscription per hospital, priced per ambulance, plus a one-time onboarding fee (currently PKR 15,000/month in pilot)."></textarea>
+      <textarea id="business_model" name="business_model" maxlength="3000" placeholder="e.g. Annual subscription per hospital, priced per ambulance, plus a one-time onboarding fee (currently PKR 15,000/month in pilot)." aria-describedby="business_model-counter business_model-error"></textarea>
+      <span class="field-counter" id="business_model-counter">0 / 3000 characters</span>
+      <span class="field-error" id="business_model-error" hidden></span>
       <label for="team_background">Team <span class="hint">Who is on your team and what relevant skills or experience do you bring? (optional)</span></label>
-      <textarea id="team_background" name="team_background" maxlength="3000" placeholder="e.g. Two software engineering students and a former emergency-room coordinator with 4 years of hospital dispatch experience."></textarea>
+      <textarea id="team_background" name="team_background" maxlength="3000" placeholder="e.g. Two software engineering students and a former emergency-room coordinator with 4 years of hospital dispatch experience." aria-describedby="team_background-counter team_background-error"></textarea>
+      <span class="field-counter" id="team_background-counter">0 / 3000 characters</span>
+      <span class="field-error" id="team_background-error" hidden></span>
       <label for="ask">What do you need from the programme? <span class="hint">Mentorship, pilot introductions, workspace, or funding help (optional)</span></label>
-      <textarea id="ask" name="ask" maxlength="2000" placeholder="e.g. Mentorship on public-sector sales, introductions to the provincial health department, and a desk to run pilots from."></textarea>
+      <textarea id="ask" name="ask" maxlength="2000" placeholder="e.g. Mentorship on public-sector sales, introductions to the provincial health department, and a desk to run pilots from." aria-describedby="ask-counter ask-error"></textarea>
+      <span class="field-counter" id="ask-counter">0 / 2000 characters</span>
+      <span class="field-error" id="ask-error" hidden></span>
 
       <label for="deck">Pitch deck <span class="hint">Optional PDF presentation (slides), up to 10 MB</span></label>
-      <input id="deck" name="deck" type="file" accept="application/pdf">
+      <input id="deck" name="deck" type="file" accept="application/pdf" aria-describedby="deck-error">
+      <span class="field-error" id="deck-error" hidden></span>
 
       <h2>About you <span class="muted" style="font-weight:400">(hidden from the AI)</span></h2>
       <div class="grid grid-2">
-        <div><label for="founder_name">Your name</label><input id="founder_name" name="founder_name" required maxlength="120" placeholder="e.g. Ayesha Khan"></div>
-        <div><label for="founder_email">Email <span class="hint">For reviewer updates</span></label><input id="founder_email" name="founder_email" type="email" required maxlength="200" placeholder="e.g. ayesha@medroutekp.pk"></div>
+        <div><label for="founder_name">Your name</label><input id="founder_name" name="founder_name" required maxlength="120" placeholder="e.g. Ayesha Khan" aria-describedby="founder_name-error"><span class="field-error" id="founder_name-error" hidden></span></div>
+        <div><label for="founder_email">Email <span class="hint">For reviewer updates</span></label><input id="founder_email" name="founder_email" type="email" required maxlength="200" placeholder="e.g. ayesha@medroutekp.pk" aria-describedby="founder_email-error"><span class="field-error" id="founder_email-error" hidden></span></div>
       </div>
       <label for="organization">University or organisation <span class="hint">Optional, if affiliated with a campus or group</span></label>
-      <input id="organization" name="organization" maxlength="160" placeholder="e.g. University of Peshawar">
+      <input id="organization" name="organization" maxlength="160" placeholder="e.g. University of Peshawar" aria-describedby="organization-error">
+      <span class="field-error" id="organization-error" hidden></span>
 
       <div class="row" style="margin-top:20px">
         <button id="submit" class="primary" type="submit">Submit application</button>
         <button id="fill" type="button" hidden>Fill example (demo)</button>
       </div>
-      <!-- TODO (Aruba/Hafsa): inline field validation messages, character counters, loading state polish -->
     </form>
   </main>
 
@@ -100,6 +118,93 @@
     const { $, showError } = ui;
     const FIELDS = ["startup_name","one_liner","sector","stage","problem","solution","target_customers",
                     "traction","business_model","team_background","ask","founder_name","founder_email","organization"];
+
+    // Client-side copy of the limits in API-CONTRACT.md. We trim before checking because
+    // that is exactly the value we send to the API.
+    const RULES = {
+      startup_name: { label: "Startup name", required: true, min: 2, max: 120 },
+      one_liner: { label: "One-line description", required: true, min: 5, max: 300 },
+      sector: { label: "Sector", max: 80 },
+      problem: { label: "Problem", required: true, min: 10, max: 4000 },
+      solution: { label: "Solution", required: true, min: 10, max: 4000 },
+      target_customers: { label: "Target customers", max: 3000 },
+      traction: { label: "Traction", max: 3000 },
+      business_model: { label: "Business model", max: 3000 },
+      team_background: { label: "Team", max: 3000 },
+      ask: { label: "What do you need from the programme?", max: 2000 },
+      founder_name: { label: "Your name", required: true, min: 2, max: 120 },
+      founder_email: { label: "Email", required: true, email: true, max: 200 },
+      organization: { label: "University or organisation", max: 160 },
+    };
+    const COUNTER_FIELDS = ["problem", "solution", "target_customers", "traction", "business_model", "team_background", "ask"];
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const MAX_DECK_BYTES = 10 * 1024 * 1024;
+    const DECK_ERROR = "The deck is larger than 10 MB.";
+
+    // Error text is always written with textContent: form values are untrusted.
+    function setFieldError(name, message) {
+      const input = $("#" + name);
+      const error = $("#" + name + "-error");
+      if (!input || !error) return;
+      error.textContent = "";
+      error.hidden = !message;
+      if (message) {
+        error.textContent = message;
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
+    }
+
+    function updateCounter(name) {
+      const counter = $("#" + name + "-counter");
+      if (!counter) return;
+      const rule = RULES[name];
+      const count = $("#" + name).value.trim().length;
+      counter.textContent = count + " / " + rule.max + " characters" +
+        (rule.min ? " (minimum " + rule.min + ")" : "");
+      counter.classList.toggle("counter-over", count > rule.max);
+    }
+
+    function fieldError(name) {
+      const rule = RULES[name];
+      const value = $("#" + name).value.trim();
+      if (!value) return rule.required ? rule.label + " is required." : "";
+      if (rule.min && value.length < rule.min) return rule.label + " must be at least " + rule.min + " characters.";
+      if (rule.max && value.length > rule.max) return rule.label + " must be " + rule.max + " characters or fewer.";
+      if (rule.email && !EMAIL_RE.test(value)) return "Enter a valid email address, like name@example.com.";
+      return "";
+    }
+
+    function deckError() {
+      const file = $("#deck").files[0];
+      return file && file.size > MAX_DECK_BYTES ? DECK_ERROR : "";
+    }
+
+    // Returns true only when every field passes. Also focuses the first invalid field.
+    function validate() {
+      let firstInvalid = null;
+      Object.keys(RULES).forEach((name) => {
+        const message = fieldError(name);
+        setFieldError(name, message);
+        if (message && !firstInvalid) firstInvalid = name;
+      });
+      setFieldError("deck", deckError());
+      if (!firstInvalid && deckError()) firstInvalid = "deck";
+      if (firstInvalid) $("#" + firstInvalid).focus();
+      return !firstInvalid;
+    }
+
+    // Live feedback only where an error is already showing, so typing does not nag.
+    Object.keys(RULES).forEach((name) => {
+      const input = $("#" + name);
+      input.addEventListener(input.tagName === "SELECT" ? "change" : "input", () => {
+        if (COUNTER_FIELDS.includes(name)) updateCounter(name);
+        if (input.getAttribute("aria-invalid") === "true") setFieldError(name, fieldError(name));
+      });
+    });
+    $("#deck").addEventListener("change", () => setFieldError("deck", deckError()));
+    COUNTER_FIELDS.forEach(updateCounter);
 
     // Demo helper: open apply.html?demo=1 to show a "Fill example" button (for live demos, so nobody types on stage).
     if (new URLSearchParams(location.search).get("demo") === "1") {
@@ -118,19 +223,25 @@
           founder_name: "Demo Founder", founder_email: "demo@example.com", organization: "",
         };
         FIELDS.forEach((f) => { if (sample[f] !== undefined) $("#" + f).value = sample[f]; });
+        Object.keys(RULES).forEach((f) => setFieldError(f, ""));
+        setFieldError("deck", "");
+        COUNTER_FIELDS.forEach(updateCounter);
       });
     }
 
     $("#form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       $("#error").hidden = true;
+      if (!validate()) return; // Inline messages are shown; no API call for a broken form.
+
       const payload = {};
       FIELDS.forEach((f) => (payload[f] = $("#" + f).value.trim()));
       const file = $("#deck").files[0] || null;
-      if (file && file.size > 10 * 1024 * 1024) return showError($("#error"), new Error("The deck is larger than 10 MB."));
 
       const btn = $("#submit");
-      btn.disabled = true; btn.textContent = "Submitting…";
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = "Submitting…";
       try {
         const res = await api.submit(payload, file);
         $("#ref").textContent = res.id;
@@ -138,13 +249,28 @@
         $("#done").hidden = false;
         window.scrollTo(0, 0);
       } catch (e) {
-        // 422 detail is a JSON list of {loc, msg}; show it readably
+        // 422 detail is a JSON list of {loc, msg}; show it readably and inline where possible.
         let msg = e.message;
-        try { const d = JSON.parse(msg); if (Array.isArray(d)) msg = d.map((x) => (x.loc || []).slice(-1)[0] + ": " + x.msg).join("\n"); } catch (_) {}
+        try {
+          const d = JSON.parse(msg);
+          if (Array.isArray(d)) {
+            let first = null;
+            d.forEach((x) => {
+              const name = (x.loc || []).slice(-1)[0];
+              if (name && RULES[name]) {
+                setFieldError(name, x.msg || "Check this field.");
+                if (!first) first = name;
+              }
+            });
+            if (first) $("#" + first).focus();
+            msg = d.map((x) => (x.loc || []).slice(-1)[0] + ": " + x.msg).join("\n");
+          }
+        } catch (_) {}
         showError($("#error"), new Error(msg));
         $("#error").style.whiteSpace = "pre-line";
       } finally {
-        btn.disabled = false; btn.textContent = "Submit application";
+        btn.disabled = false;
+        btn.textContent = "Submit application";
       }
     });
   </script>
