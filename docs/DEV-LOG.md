@@ -41,6 +41,7 @@ HH:MM  Who  ...
 14:20  Aruba  FE-09: merged main into aruba-fe-09 and resolved the frontend/application.html conflict by keeping the blind banner and hidden identity fields with FE-05's scorecard styling; checked blind state, dashboard links and the detail page in the browser with no console errors.
 14:21  Hafsa  FE-07: added skip links, stronger focus rings, labelled panels and table headers, and narrow-width/zoom overflow fixes across all pages; Lighthouse accessibility scored 100 on all four pages, and #73 was opened for JS focus restoration after re-renders.
 14:23  Aliyan  Merged current main into hafsa/fe-07; kept the FE-06, FE-09 and FE-07 log entries together.
+14:28  Aliyan  Restored the FE-06 validation, FE-09 blind-review state and dev-log entries that commit 34012f9 accidentally reverted on main; kept FE-07 accessibility work intact.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
