@@ -37,14 +37,14 @@
     <p class="muted">Ranked by AI review score. The score decides reading order only; a reviewer decides every outcome.</p>
 
     <div id="error" class="error" hidden></div>
-    <div id="stats" class="stats"></div>
+    <div id="stats" class="stats" aria-live="polite"></div>
 
-    <div class="row card" style="margin-bottom:16px">
-      <input id="q" class="toolbar-search" type="search" placeholder="Search startup or sector">
-      <select id="priority">
+    <div class="row card toolbar" style="margin-bottom:16px">
+      <input id="q" class="toolbar-search" type="search" placeholder="Search startup or sector" aria-label="Search startup or sector">
+      <select id="priority" aria-label="Filter by priority">
         <option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
       </select>
-      <select id="sort">
+      <select id="sort" aria-label="Sort applications">
         <option value="score">Highest score</option><option value="newest">Newest</option><option value="name">Name A–Z</option>
       </select>
       <label class="check-inline"><input id="blind" type="checkbox"> <span>Blind review (hide identity)</span></label>
@@ -52,14 +52,16 @@
       <button id="seed" title="Loads 12 demo applicants (development only)">Load demo data</button>
     </div>
 
-    <div class="table-wrap">
+    <p id="sync-status" class="sync-note" hidden></p>
+
+    <div id="table-wrap" class="table-wrap">
       <table>
         <thead><tr><th>Startup</th><th>Founder</th><th>Score</th><th>Priority</th><th>Confidence</th><th>Flags</th><th>Decision</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <p id="empty" class="muted" hidden>No applications yet. Submit one from the Apply page, or load the demo data.</p>
-    <!-- TODO (Amir): score bars, sticky header, empty/loading skeletons, mobile card layout, charts for the stats strip -->
+    <div id="cards" class="mobile-cards"></div>
+    <div id="empty" class="card empty-state" hidden></div>
   </main>
 
   <script src="js/config.js"></script>
@@ -68,58 +70,238 @@
   <script>
     const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
     let timer;
+    let initialLoaded = false;
+
+    function renderLoadingSkeletons() {
+      $("#empty").hidden = true;
+      $("#table-wrap").hidden = false;
+      $("#cards").hidden = false;
+      if (!$("#stats").innerHTML.trim()) {
+        $("#stats").innerHTML = Array.from({ length: 4 }, () => `
+          <div class="card stat">
+            <div class="skeleton-line" style="width:45%;height:12px"></div>
+            <div class="skeleton-line" style="width:38%;height:26px;margin-top:6px"></div>
+            <div class="skeleton-line" style="width:70%;height:12px;margin-top:6px"></div>
+          </div>`).join("");
+      }
+      $("#rows").innerHTML = Array.from({ length: 4 }, () => `
+        <tr>
+          <td><div class="skeleton-line" style="width:45%;margin-bottom:8px"></div><div class="skeleton-line" style="width:82%"></div></td>
+          <td><div class="skeleton-line" style="width:72%"></div></td>
+          <td><div class="skeleton-line" style="width:76px"></div></td>
+          <td><div class="skeleton-line" style="width:82px"></div></td>
+          <td><div class="skeleton-line" style="width:54px"></div></td>
+          <td><div class="skeleton-line" style="width:28px"></div></td>
+          <td><div class="skeleton-line" style="width:68px"></div></td>
+        </tr>`).join("");
+      $("#cards").innerHTML = Array.from({ length: 3 }, () => `
+        <div class="card app-card">
+          <div class="skeleton-line" style="width:55%;height:18px"></div>
+          <div class="skeleton-line" style="width:90%"></div>
+          <div class="skeleton-line" style="width:65%"></div>
+        </div>`).join("");
+    }
+
+    function scoreBarHtml(item) {
+      if (item.status !== "done" || item.overall_score == null) {
+        return '<span class="score muted">–</span>';
+      }
+      const val = Math.round(item.overall_score);
+      const pct = Math.max(0, Math.min(100, val));
+      const barClass = item.priority ? "bar-" + esc(item.priority) : "";
+      return `<div class="score-cell">
+        <div class="score-row"><span class="score">${esc(val)}</span><span class="muted" style="font-size:0.78rem">/100</span></div>
+        <div class="bar"><span class="${barClass}" style="width:${pct}%"></span></div>
+      </div>`;
+    }
+
+    function flagsText(item) {
+      const parts = [];
+      if (item.red_flag_count) parts.push("⚑ " + esc(item.red_flag_count));
+      if (item.unverified_quotes) parts.push("⚠ " + esc(item.unverified_quotes));
+      return parts.join(" ");
+    }
+
+    function renderEmptyState(isFiltered) {
+      const el = $("#empty");
+      if (isFiltered) {
+        el.innerHTML = `
+          <h2>No matching applications</h2>
+          <p class="muted">No applications match your current search or priority filter.</p>
+          <div class="row"><button id="clear-filters" class="primary" type="button">Clear filters</button></div>`;
+        $("#clear-filters").onclick = () => {
+          $("#q").value = "";
+          $("#priority").value = "";
+          $("#sort").value = "score";
+          load();
+        };
+      } else {
+        el.innerHTML = `
+          <h2>No applications yet</h2>
+          <p class="muted">Submit a startup application from the Apply page, or load 12 sample startups to explore the scoring workflow.</p>
+          <div class="row">
+            <button id="empty-seed" class="primary" type="button">Load 12 demo applicants</button>
+            <a class="btn" href="apply.html">Submit an application</a>
+          </div>`;
+        $("#empty-seed").onclick = triggerSeed;
+      }
+      el.hidden = false;
+    }
 
     async function load() {
       $("#error").hidden = true;
+      if (!initialLoaded) {
+        renderLoadingSkeletons();
+      }
       const params = { sort: $("#sort").value, blind: $("#blind").checked };
       if ($("#priority").value) params.priority = $("#priority").value;
       if ($("#q").value.trim()) params.q = $("#q").value.trim();
       try {
         const data = await withAuth(() => api.list(params));
-        renderRows(data.items);
+        initialLoaded = true;
+        const hasFilters = Boolean($("#priority").value || $("#q").value.trim());
+        renderItems(data.items, hasFilters);
         loadStats();
-        const busy = data.items.some((i) => i.status === "pending" || i.status === "analyzing");
+        const busyCount = data.items.filter((i) => i.status === "pending" || i.status === "analyzing").length;
+        const sync = $("#sync-status");
+        if (busyCount > 0) {
+          sync.textContent = `Analysing ${busyCount} of ${data.items.length} applications — refreshing automatically…`;
+          sync.hidden = false;
+        } else {
+          sync.hidden = true;
+        }
         clearTimeout(timer);
-        if (busy) timer = setTimeout(load, 2500);   // keep polling while the AI is working
-      } catch (e) { showError($("#error"), e); }
+        if (busyCount > 0) timer = setTimeout(load, 2500);
+      } catch (e) {
+        $("#table-wrap").hidden = true;
+        $("#cards").hidden = true;
+        showError($("#error"), e);
+      }
     }
 
-    function renderRows(items) {
-      $("#empty").hidden = items.length > 0;
+    function renderItems(items, hasFilters) {
+      const hasItems = items.length > 0;
+      $("#table-wrap").hidden = !hasItems;
+      $("#cards").hidden = !hasItems;
+      if (!hasItems) {
+        $("#rows").innerHTML = "";
+        $("#cards").innerHTML = "";
+        renderEmptyState(hasFilters);
+        return;
+      }
+      $("#empty").hidden = true;
       const blind = $("#blind").checked ? "&blind=1" : "";
+
       $("#rows").innerHTML = items.map((i) => {
         const ready = i.status === "done";
+        const href = `application.html?id=${encodeURIComponent(i.id)}${blind}`;
+        const meta = [i.sector, i.stage].filter(Boolean).map(esc).join(" · ");
         return `<tr>
-          <td><a href="application.html?id=${encodeURIComponent(i.id)}${blind}"><b>${esc(i.startup_name)}</b></a>
-              <div class="muted">${esc(i.one_liner)}</div></td>
+          <td>
+            <a href="${href}"><b>${esc(i.startup_name)}</b></a>
+            <div class="muted">${esc(i.one_liner)}</div>
+            ${meta ? `<div class="muted" style="font-size:0.8rem;margin-top:2px">${meta}</div>` : ""}
+          </td>
           <td>${esc(i.founder_name)}</td>
-          <td class="score">${ready ? esc(Math.round(i.overall_score)) : "–"}</td>
+          <td>${scoreBarHtml(i)}</td>
           <td>${ready ? priorityBadge(i.priority) : esc(statusLabel[i.status] || i.status)}</td>
           <td>${ready ? esc(i.confidence) : ""}</td>
-          <td>${i.red_flag_count ? "⚑ " + esc(i.red_flag_count) : ""}${i.unverified_quotes ? " ⚠ " + esc(i.unverified_quotes) : ""}</td>
+          <td>${flagsText(i)}</td>
           <td>${i.decision ? esc(i.decision) : '<span class="muted">undecided</span>'}</td>
         </tr>`;
+      }).join("");
+
+      $("#cards").innerHTML = items.map((i) => {
+        const ready = i.status === "done";
+        const href = `application.html?id=${encodeURIComponent(i.id)}${blind}`;
+        const flags = flagsText(i);
+        const metaParts = [
+          esc(i.founder_name),
+          i.sector ? esc(i.sector) : null,
+          i.stage ? esc(i.stage) : null,
+          ready && i.confidence ? `Confidence: ${esc(i.confidence)}` : null,
+          flags || null,
+        ].filter(Boolean);
+
+        return `<article class="card app-card">
+          <div class="app-card-top">
+            <div>
+              <a class="app-card-title" href="${href}">${esc(i.startup_name)}</a>
+              <div class="muted" style="font-size:0.9rem;margin-top:2px">${esc(i.one_liner)}</div>
+            </div>
+            ${scoreBarHtml(i)}
+          </div>
+          <div class="app-card-meta">${metaParts.join(" · ")}</div>
+          <div class="app-card-foot">
+            <div>${ready ? priorityBadge(i.priority) : `<span class="badge badge-none">${esc(statusLabel[i.status] || i.status)}</span>`}</div>
+            <div>${i.decision ? `Decision: <b>${esc(i.decision)}</b>` : '<span class="muted">Undecided</span>'}</div>
+          </div>
+        </article>`;
       }).join("");
     }
 
     async function loadStats() {
       try {
         const s = await api.stats();
+        const doneCount = s.by_status.done || 0;
+        const high = s.by_priority.high || 0;
+        const med = s.by_priority.medium || 0;
+        const low = s.by_priority.low || 0;
+        const pTotal = high + med + low;
+        const pct = (n) => (pTotal > 0 ? Math.round((n / pTotal) * 100) : 0);
+
+        const priorityDistribution = pTotal > 0 ? `
+          <div class="priority-bar" title="${high} high, ${med} medium, ${low} low">
+            ${high ? `<span class="seg-high" style="width:${pct(high)}%"></span>` : ""}
+            ${med ? `<span class="seg-medium" style="width:${pct(med)}%"></span>` : ""}
+            ${low ? `<span class="seg-low" style="width:${pct(low)}%"></span>` : ""}
+          </div>` : "";
+
         $("#stats").innerHTML = `
-          <div class="card stat"><b>${esc(s.total)}</b><span class="muted">applications</span></div>
-          <div class="card stat"><b>${esc(s.by_priority.high || 0)}</b><span class="muted">high priority</span></div>
-          <div class="card stat"><b>${s.avg_analysis_seconds == null ? "–" : esc(s.avg_analysis_seconds) + " s"}</b><span class="muted">avg AI analysis</span></div>
-          <div class="card stat"><b>~${esc(s.estimated_minutes_saved)} min</b><span class="muted">reading time saved (assumed ${esc(s.assumed_manual_review_minutes)} → ${esc(s.assumed_card_review_minutes)} min each)</span></div>`;
+          <div class="card stat">
+            <span class="stat-label">Applications</span>
+            <b>${esc(s.total)}</b>
+            <span class="stat-sub">${esc(doneCount)} scored${s.avg_score != null ? ` · avg ${esc(Math.round(s.avg_score))}/100` : ""}</span>
+          </div>
+          <div class="card stat">
+            <span class="stat-label">High priority</span>
+            <b>${esc(high)}</b>
+            <span class="stat-sub">${esc(high)} high · ${esc(med)} med · ${esc(low)} low</span>
+            ${priorityDistribution}
+          </div>
+          <div class="card stat">
+            <span class="stat-label">Avg AI analysis</span>
+            <b>${s.avg_analysis_seconds == null ? "–" : esc(s.avg_analysis_seconds) + " s"}</b>
+            <span class="stat-sub">${s.ai_mode === "mock" ? "Mock heuristic mode" : "Per application"}</span>
+          </div>
+          <div class="card stat">
+            <span class="stat-label">Reading time saved</span>
+            <b>~${esc(s.estimated_minutes_saved)} min</b>
+            <span class="stat-sub">Assumed ${esc(s.assumed_manual_review_minutes)} → ${esc(s.assumed_card_review_minutes)} min each</span>
+          </div>`;
         $("#mode").innerHTML = s.ai_mode === "mock" ? '<span class="badge badge-mock">MOCK AI: not real analysis</span>' : "";
       } catch (e) { /* stats are optional */ }
+    }
+
+    async function triggerSeed() {
+      const btn = $("#seed");
+      btn.disabled = true;
+      btn.textContent = "Loading…";
+      try {
+        await withAuth(() => api.seed(false));
+        await load();
+      } catch (e) {
+        showError($("#error"), e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Load demo data";
+      }
     }
 
     ["#priority", "#sort", "#blind"].forEach((s) => $(s).addEventListener("change", load));
     $("#q").addEventListener("input", () => { clearTimeout(window._qt); window._qt = setTimeout(load, 250); });
     $("#csv").addEventListener("click", () => withAuth(() => api.downloadCsv($("#blind").checked)).catch((e) => showError($("#error"), e)));
-    $("#seed").addEventListener("click", async () => {
-      try { await withAuth(() => api.seed(false)); load(); } catch (e) { showError($("#error"), e); }
-    });
+    $("#seed").addEventListener("click", triggerSeed);
     load();
   </script>
 </body>
