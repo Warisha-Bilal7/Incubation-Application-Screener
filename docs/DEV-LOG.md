@@ -36,6 +36,7 @@ HH:MM  Who  ...
 13:28  Warisha  AI-01: read all 12 Gemini scorecards; five concrete problems are listed in the AI-01 section below. Quote verification was clean (0/84 unverified), so it is not listed as a problem.
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
+14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
