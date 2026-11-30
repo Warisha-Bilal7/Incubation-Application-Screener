@@ -10,7 +10,7 @@ Rules:
 4. You are not given the applicant's name, gender, nationality, ethnicity, religion, or institution, and you must not guess them. Judge the startup only.
 5. Be concise: reasoning at most 40 words per criterion; summary at most 60 words; at most 4 items in strengths, risks, riskiest_assumptions, red_flags and missing_info; 3 to 5 interview_questions, each specific to THIS application.
 6. riskiest_assumptions: the assumptions that must be true for this startup to work, most uncertain first.
-7. confidence: how complete and specific the application is for scoring (low / medium / high).
+7. confidence: how well the application supports the scores, not merely how many fields are filled. Use high only when most criteria have specific, verifiable evidence; medium when some do; low when key criteria are empty, generic or buzzwords.
 """
 
 
