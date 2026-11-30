@@ -35,6 +35,9 @@ HH:MM  Who  ...
 12:55  Aruba  DOC-01: confirmed the dev log was already in place with 9 pre-event decisions and 2 BE-01 findings, so kept the file and added this continuity entry instead of inventing timestamps.
 13:28  Warisha  AI-01: read all 12 Gemini scorecards; five concrete problems are listed in the AI-01 section below. Quote verification was clean (0/84 unverified), so it is not listed as a problem.
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
+13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
+14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
+14:20  Aruba  FE-09: merged main into aruba-fe-09 and resolved the frontend/application.html conflict by keeping the blind banner and hidden identity fields with FE-05's scorecard styling; checked blind state, dashboard links and the detail page in the browser with no console errors.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
@@ -58,3 +61,21 @@ Model: `gemini-3.1-flash-lite`. Every run used `python ../scripts/run_eval.py` o
 | Round 2 | `rubric.default.json` business_model 3-point anchor: missing price or unit economics caps at 2 | 82.5 | 5.0 | flagged, low priority | 0/84 | 8.2 |
 
 Round 1 moved `SynergyAI` from high to low confidence and `DarziDesk` from high to medium. Round 2 lowered `KisaanLink` from 50.0 to 42.5 and `FixIt Peshawar` from 50.0 to 45.0 while the strong tier stayed above 82.5. Final per-applicant numbers for QA-02 are in `eval.csv`.
+
+## AI-03: real PDF path through /apply.html (30 Nov)
+
+Config: `ai_mode=gemini`, model `gemini-3.1-flash-lite`, local file store (SET-04 Supabase tables are still absent). I reset the store, then submitted three applications in the browser at `http://127.0.0.1:8000/apply.html`. The form answers deliberately left out the decks' distinctive numbers so any such number in a scorecard must have come from the PDF. The dashboard showed 3 applications with no MOCK badge.
+
+| Deck | Reference | File | Status | Score | Attempts | Unverified quotes |
+|---|---|---|---|---:|---:|---:|
+| Sample clinics deck | `c532fa5ba0ca` | `backend/data/sample_deck.pdf` | done | 63.7 | 1 | 0 |
+| RiverLoop text deck | `cd2e9d7b1f64` | temp `riverloop_deck.pdf` | done | 72.5 | 1 | 0 |
+| Zarra image-only deck | `a716c5bfd0f2` | temp `zarra_image_deck.pdf` | done | 47.5 | 2 | 0 |
+
+**Deck content was mentioned.** For `sample_deck.pdf`, Gemini used deck-only evidence in its reasoning and quotes: "Small clinics lose 30 percent of appointments to no-shows", "Receptionists call patients by hand every evening", "Three clinics in Peshawar piloted the tool for 8 weeks", "No-shows fell from 30 percent to 18 percent" and "Clinics pay PKR 3,000 per month per doctor". None of those numbers appeared in the form. All six non-empty evidence quotes were marked `evidence_verified: true`; the empty feasibility quote was `null`.
+
+For `riverloop_deck.pdf`, Gemini used the deck-only quotes "Irrigation cost fell from PKR 18,000 to PKR 7,500 per acre", "42 pumps installed across 9 villages in the last year" and "Each pump is rented for PKR 1,200 per month", and the summary repeated the 42 pumps and 9 villages. All seven evidence quotes were marked `evidence_verified: true`.
+
+**Image-only slides are expected to be unverifiable.** `zarra_image_deck.pdf` contains one rendered image: pypdf extracts 0 characters, so `verify_quote` has no deck text to match against. Gemini still read the slide visually — its summary mentioned "pilot revenue", which was not in the form — but a quote copied from that slide cannot be marked verified. The analysis took two attempts: the retry path only runs when a quote fails verification, and the final scorecard used only form quotes, so it ended with 0 unverified quotes. This is expected behaviour, not a failure. The two generated decks are temporary test files and were not committed. No submission failed, so no GitHub issue was opened.
+
+**Test note:** a concurrent BE-03 change in `backend/tests/test_api.py` added two `/brief` tests, and one fails because that endpoint is still missing (already tracked in issue #23). I left that file untouched and uncommitted. `python -m pytest -q -k 'not interview_brief'` passed 46 tests with 2 deselected.

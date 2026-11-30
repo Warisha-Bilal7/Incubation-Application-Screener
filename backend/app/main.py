@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from .auth import require_reviewer
+from .brief import build_brief
 from .config import Settings, get_settings
 from .container import Container, build_container, now_iso, process_application, process_many
 from .models import IDENTITY_FIELDS, Application, ApplicationIn, DecisionIn, DecisionRecord
@@ -178,6 +179,27 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         if not a:
             raise HTTPException(404, "Application not found.")
         return detail_view(a, blind)
+
+    @app.get("/api/applications/{app_id}/brief")
+    def get_interview_brief(
+        app_id: str,
+        c: Container = Depends(get_c),
+        _: str = Depends(require_reviewer),
+    ):
+        application = c.store.get_application(app_id)
+
+        if not application:
+            raise HTTPException(404, "Application not found.")
+
+        if not application.evaluation:
+            raise HTTPException(404, "Application has no evaluation yet.")
+
+        brief = build_brief(application)
+
+        return Response(
+            content=brief,
+            media_type="text/markdown"
+        )
 
     @app.get("/api/applications/{app_id}/deck")
     def get_deck(app_id: str, c: Container = Depends(get_c), _: str = Depends(require_reviewer)):
