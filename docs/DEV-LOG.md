@@ -42,6 +42,7 @@ HH:MM  Who  ...
 14:21  Hafsa  FE-07: added skip links, stronger focus rings, labelled panels and table headers, and narrow-width/zoom overflow fixes across all pages; Lighthouse accessibility scored 100 on all four pages, and #73 was opened for JS focus restoration after re-renders.
 14:23  Aliyan  Merged current main into hafsa/fe-07; kept the FE-06, FE-09 and FE-07 log entries together.
 14:28  Aliyan  Restored the FE-06 validation, FE-09 blind-review state and dev-log entries that commit 34012f9 accidentally reverted on main; kept FE-07 accessibility work intact.
+14:32  Hammad  QA-02: ran the real Gemini eval on all 12 applicants after AI-02, refreshed eval.csv and recorded the exact scores, three passing checks and 4.8s median latency in docs/EVAL-RESULTS.md; a mock fallback attempt in a worktree without backend/.env was discarded.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
