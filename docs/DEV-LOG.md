@@ -37,6 +37,7 @@ HH:MM  Who  ...
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
 14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
+14:32  Hammad  QA-02: ran the real Gemini eval on all 12 applicants after AI-02, refreshed eval.csv and recorded the exact scores, three passing checks and 4.8s median latency in docs/EVAL-RESULTS.md; a mock fallback attempt in a worktree without backend/.env was discarded.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
