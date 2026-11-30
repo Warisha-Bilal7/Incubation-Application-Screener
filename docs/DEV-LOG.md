@@ -38,6 +38,7 @@ HH:MM  Who  ...
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
 14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
 14:14  Aruba  FE-06: apply form now checks required fields, minimums, maximums and email format before any POST; inline errors, character counters and a disabled submit button give feedback while the API call is in flight.
+14:20  Aruba  FE-09: merged main into aruba-fe-09 and resolved the frontend/application.html conflict by keeping the blind banner and hidden identity fields with FE-05's scorecard styling; checked blind state, dashboard links and the detail page in the browser with no console errors.
 ```
 
 ## AI-01: real Gemini scorecard review (30 Nov)
