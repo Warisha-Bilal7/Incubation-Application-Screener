@@ -42,10 +42,10 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const { $, esc, priorityBadge, statusLabel, withAuth, showError, getBlind } = ui;
+    const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
     const params = new URLSearchParams(location.search);
     const id = params.get("id");
-    const blind = params.has("blind") ? params.get("blind") === "1" : getBlind();
+    const blind = params.get("blind") === "1";
     let timer;
     let initialLoaded = false;
 
@@ -197,18 +197,15 @@
       const i = a.input, ev = a.evaluation;
       document.title = `${i.startup_name} · Shortlist`;
       $("#mode").innerHTML = a.ai_mode === "mock" ? '<span class="badge badge-mock">MOCK AI</span>' : "";
-      const banner = blind
-        ? '<div id="blind-banner" class="ok" role="status">Applicant identity is hidden for fair review.</div>'
-        : "";
+
       const meta = [
         esc(i.sector),
         esc(i.stage),
-        blind ? "" : (i.founder_name ? `Applicant: ${esc(i.founder_name)}` : ""),
-        blind ? "" : (i.founder_email ? esc(i.founder_email) : ""),
-        blind ? "" : (i.organization ? esc(i.organization) : null),
+        `Applicant: ${esc(i.founder_name)}`,
+        i.organization ? esc(i.organization) : null,
       ].filter(Boolean).join(" · ");
 
-      let html = `${banner}<h1>${esc(i.startup_name)}</h1>
+      let html = `<h1>${esc(i.startup_name)}</h1>
         <p class="lead muted">${esc(i.one_liner)}</p>
         <p class="muted" style="margin:6px 0 0;font-size:0.9rem">${meta}</p>`;
 
