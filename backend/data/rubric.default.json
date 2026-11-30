@@ -6,23 +6,23 @@
       "key": "problem",
       "name": "Problem & customer pain",
       "weight": 20,
-      "description": "Is there a specific, real problem for an identifiable group of people?",
+      "description": "Is there a specific, real, painful problem for an identifiable group of people?",
       "anchors": {
-        "1": "No clear problem, or a generic statement with no affected group.",
-        "3": "A real problem is named and a group is implied, but evidence of the pain is thin.",
-        "5": "A specific problem, a clearly defined group, and concrete evidence of the pain (interviews, numbers, observations)."
+        "1": "No clear problem, or a generic statement ('people waste time') with no affected group.",
+        "3": "A real problem and a rough group are named, but evidence of the pain is thin or second-hand.",
+        "5": "A specific problem, a clearly defined group, and first-hand evidence of the pain (interviews, numbers, observations, current workarounds)."
       },
       "hint_fields": ["problem"]
     },
     {
       "key": "solution",
       "name": "Solution & differentiation",
-      "weight": 15,
-      "description": "Does the solution fit the problem, and is it meaningfully different from what exists?",
+      "weight": 10,
+      "description": "Does the solution fit the problem, and is it meaningfully different from what people use today?",
       "anchors": {
         "1": "Solution is vague, unrelated to the problem, or buzzwords only.",
-        "3": "Solution fits the problem but looks similar to existing options.",
-        "5": "Clear solution with a specific reason it beats existing alternatives."
+        "3": "Solution fits the problem but looks similar to existing options; differences are not explained.",
+        "5": "Clear solution that names today's alternatives and gives a specific, believable reason it is better."
       },
       "hint_fields": ["solution"]
     },
@@ -30,11 +30,11 @@
       "key": "market",
       "name": "Market & target customers",
       "weight": 15,
-      "description": "Who pays, how many are there, and can they be reached?",
+      "description": "Who pays, roughly how many are there, and can the team reach them?",
       "anchors": {
-        "1": "No target customer identified.",
-        "3": "Target customers named, with a rough sense of size or reach.",
-        "5": "Specific paying segment, a reasoned size estimate, and a believable way to reach them."
+        "1": "No target customer identified, or 'everyone'.",
+        "3": "Target customers named, with a rough sense of size or how to reach them.",
+        "5": "Specific paying segment, a reasoned size estimate, and a believable first channel to reach them."
       },
       "hint_fields": ["target_customers", "problem"]
     },
@@ -44,9 +44,9 @@
       "weight": 15,
       "description": "Evidence that real people want this: pilots, users, revenue, letters of intent, interviews.",
       "anchors": {
-        "1": "No evidence beyond the founders' belief.",
-        "3": "Some validation: interviews, a prototype tested with a few users, or waitlist.",
-        "5": "Paying customers, signed pilots, or strong repeat usage, with numbers."
+        "1": "No evidence beyond the founders' own belief.",
+        "3": "Some validation: customer interviews, a prototype tested with a few users, or a waitlist.",
+        "5": "Paying customers, signed pilots, or strong repeat usage, stated with numbers and dates."
       },
       "hint_fields": ["traction"]
     },
@@ -56,21 +56,21 @@
       "weight": 10,
       "description": "A believable way to earn money that matches who the customer is.",
       "anchors": {
-        "1": "No revenue model, or 'we will figure it out'.",
-        "3": "A revenue model is stated but pricing or unit economics are not reasoned.",
-        "5": "Clear who pays, how much, and why the numbers can work."
+        "1": "No revenue model, or 'we will figure it out later'.",
+        "3": "A revenue model is stated, but pricing or unit economics are not reasoned.",
+        "5": "Clear who pays, how much and how often, with a reason the numbers can work."
       },
       "hint_fields": ["business_model"]
     },
     {
       "key": "team",
       "name": "Team & founder-market fit",
-      "weight": 15,
-      "description": "Does the team have the skills and context to execute this specific idea?",
+      "weight": 20,
+      "description": "Does the team have the skills, commitment and context to execute this specific idea?",
       "anchors": {
-        "1": "No information about the team, or no relevant skills.",
-        "3": "Relevant skills for part of the work; gaps not addressed.",
-        "5": "Complementary skills, direct experience of the problem, and a track record of shipping."
+        "1": "No information about the team, or no relevant skills or experience.",
+        "3": "Relevant skills for part of the work; gaps (e.g. no technical or sales lead) are not addressed.",
+        "5": "Complementary skills, direct experience of the problem, a record of shipping, and clear full-time commitment."
       },
       "hint_fields": ["team_background"]
     },
@@ -78,11 +78,11 @@
       "key": "feasibility",
       "name": "Feasibility & execution plan",
       "weight": 10,
-      "description": "Can this be built and launched with the resources and time they describe?",
+      "description": "Can this be built and launched with the resources and time described, and does the ask fit the program?",
       "anchors": {
         "1": "No plan, or the plan is clearly unrealistic.",
         "3": "A plausible plan with some unrealistic or missing steps.",
-        "5": "Concrete milestones, realistic scope, and the ask matches what the program can give."
+        "5": "Concrete milestones, realistic scope, and an ask that matches what the program can give."
       },
       "hint_fields": ["solution", "ask", "stage"]
     }
