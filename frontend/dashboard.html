@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true">
@@ -32,11 +33,11 @@
       <span id="mode"></span>
     </div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <h1>Applications</h1>
     <p class="muted">Ranked by AI review score. The score decides reading order only; a reviewer decides every outcome.</p>
 
-    <div id="error" class="error" hidden></div>
+    <div id="error" class="error" role="alert" hidden></div>
     <div id="stats" class="stats" aria-live="polite"></div>
 
     <div class="row card toolbar" style="margin-bottom:16px">
@@ -52,11 +53,12 @@
       <button id="seed" title="Loads 12 demo applicants (development only)">Load demo data</button>
     </div>
 
-    <p id="sync-status" class="sync-note" hidden></p>
+    <p id="sync-status" class="sync-note" role="status" hidden></p>
 
     <div id="table-wrap" class="table-wrap">
       <table>
-        <thead><tr><th>Startup</th><th>Founder</th><th>Score</th><th>Priority</th><th>Confidence</th><th>Flags</th><th>Decision</th></tr></thead>
+        <caption class="visually-hidden">Applications ranked by review score</caption>
+        <thead><tr><th scope="col">Startup</th><th scope="col">Founder</th><th scope="col">Score</th><th scope="col">Priority</th><th scope="col">Confidence</th><th scope="col">Flags</th><th scope="col">Decision</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -68,7 +70,7 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
+    const { $, esc, priorityBadge, statusLabel, withAuth, showError, getBlind, setBlind } = ui;
     let timer;
     let initialLoaded = false;
 
@@ -298,10 +300,22 @@
       }
     }
 
-    ["#priority", "#sort", "#blind"].forEach((s) => $(s).addEventListener("change", load));
+    $("#blind").checked = getBlind();
+    $("#blind").addEventListener("change", () => {
+      setBlind($("#blind").checked);
+      load();
+    });
+    ["#priority", "#sort"].forEach((s) => $(s).addEventListener("change", load));
     $("#q").addEventListener("input", () => { clearTimeout(window._qt); window._qt = setTimeout(load, 250); });
     $("#csv").addEventListener("click", () => withAuth(() => api.downloadCsv($("#blind").checked)).catch((e) => showError($("#error"), e)));
     $("#seed").addEventListener("click", triggerSeed);
+    window.addEventListener("pageshow", () => {
+      const stored = getBlind();
+      if ($("#blind").checked !== stored) {
+        $("#blind").checked = stored;
+        load();
+      }
+    });
     load();
   </script>
 </body>

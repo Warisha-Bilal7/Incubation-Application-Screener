@@ -37,6 +37,11 @@ HH:MM  Who  ...
 13:41  Warisha  AI-02: two one-at-a-time tuning rounds kept all three eval checks passing; round numbers are below and the final CSV is eval.csv for QA-02.
 13:52  Aliyan  AI-03: submitted three PDF-backed applications through /apply.html with Gemini on; all analysed successfully, and the image-only deck behaved as expected because its slide has no extractable text.
 14:06  Aliyan  Merged amir/fe-04 (already in main), amir/fe-05 and hammad/fe-11; kept the FE-05 scorecard redesign, restored the three backend validation tests that FE-11 accidentally deleted, and added the brief download button to the redesigned page.
+14:14  Aruba  FE-06: apply form now checks required fields, minimums, maximums and email format before any POST; inline errors, character counters and a disabled submit button give feedback while the API call is in flight.
+14:20  Aruba  FE-09: merged main into aruba-fe-09 and resolved the frontend/application.html conflict by keeping the blind banner and hidden identity fields with FE-05's scorecard styling; checked blind state, dashboard links and the detail page in the browser with no console errors.
+14:21  Hafsa  FE-07: added skip links, stronger focus rings, labelled panels and table headers, and narrow-width/zoom overflow fixes across all pages; Lighthouse accessibility scored 100 on all four pages, and #73 was opened for JS focus restoration after re-renders.
+14:23  Aliyan  Merged current main into hafsa/fe-07; kept the FE-06, FE-09 and FE-07 log entries together.
+14:28  Aliyan  Restored the FE-06 validation, FE-09 blind-review state and dev-log entries that commit 34012f9 accidentally reverted on main; kept FE-07 accessibility work intact.
 14:32  Hammad  QA-02: ran the real Gemini eval on all 12 applicants after AI-02, refreshed eval.csv and recorded the exact scores, three passing checks and 4.8s median latency in docs/EVAL-RESULTS.md; a mock fallback attempt in a worktree without backend/.env was discarded.
 ```
 
@@ -79,3 +84,23 @@ For `riverloop_deck.pdf`, Gemini used the deck-only quotes "Irrigation cost fell
 **Image-only slides are expected to be unverifiable.** `zarra_image_deck.pdf` contains one rendered image: pypdf extracts 0 characters, so `verify_quote` has no deck text to match against. Gemini still read the slide visually — its summary mentioned "pilot revenue", which was not in the form — but a quote copied from that slide cannot be marked verified. The analysis took two attempts: the retry path only runs when a quote fails verification, and the final scorecard used only form quotes, so it ended with 0 unverified quotes. This is expected behaviour, not a failure. The two generated decks are temporary test files and were not committed. No submission failed, so no GitHub issue was opened.
 
 **Test note:** a concurrent BE-03 change in `backend/tests/test_api.py` added two `/brief` tests, and one fails because that endpoint is still missing (already tracked in issue #23). I left that file untouched and uncommitted. `python -m pytest -q -k 'not interview_brief'` passed 46 tests with 2 deselected.
+
+## FE-06: apply form validation and success state (30 Nov)
+
+- Added client-side checks copied from `API-CONTRACT.md`: required fields, minimums, maximums, valid email and the 10 MB deck cap. Invalid submissions show inline messages written with `textContent`, set `aria-invalid`, focus the first bad field and make no API call; a 422 response also marks the rejected fields inline.
+- Added live character counters to the seven long text fields. The submit button stays disabled with "Submitting…" until the API answers, then is restored on both success and error. A successful submission writes the returned id to `#ref` with `textContent`.
+- Verification: `python -m pytest -q` in `backend/` passed 48 tests, including after merging current `main`. The sub-agent checked the script with `node --check` and a DOM shim (empty submit: 6 inline errors, no API call, focus on first invalid field; invalid email and over-max values blocked; API error restored the button). The main agent then confirmed in the in-app browser on mock mode: empty submit showed all six messages with no POST and focused `startup_name`; the button was disabled with "Submitting…" while the request ran; a valid submit returned a reference id and restored the button; no console errors. `apply.html` has no `innerHTML`.
+
+## FE-07: accessibility pass (30 Nov)
+
+Fixes made (HTML/CSS only; no backend or JS logic changed):
+
+- Added a **Skip to content** link as the first focusable item on `index.html`, `apply.html`, `dashboard.html` and `application.html`, with a matching `id="main"` target on each page. The link is off-screen until focused.
+- Increased `:focus-visible` outlines from 2px to 3px with a 2px offset, and added the index page's missing `/favicon.svg` link (it was causing a 404 console error).
+- Added `role="alert"` to error panels, `role="status"` to the success and sync-status panels, a visually hidden table caption with `scope="col"` headers, a labelled region around the application detail view, and a real `nav` landmark on the landing page. All form inputs, selects and textareas already had labels or `aria-label`; the audit found none missing.
+- Let the mock badge wrap and let the header-right shrink so it cannot force horizontal scroll on narrow screens; changed desktop table overflow from `clip` to `auto` so wide tables can be scrolled by keyboard, and disabled sticky table headers at narrow desktop widths where the header wraps.
+- Checked contrast mathematically in both themes: muted text, hints, badges, error/success panels and evidence labels all clear WCAG AA 4.5:1; no colour tokens needed changing.
+
+Verification: `python -m pytest -q` passed 48 tests, including after merging current `main`. Headless Chrome checks found no horizontal overflow at 305–1009px CSS widths (including 640px and 641px, the 200%-zoom equivalent on a 1280px desktop), the skip link was first in the Tab order and visible on focus, and there were no console errors after the favicon fix. The main agent re-ran Lighthouse in the in-app browser on all four merged pages: accessibility **100/100** and best practices **100/100**; the only remaining Lighthouse finding is the pre-existing missing meta description (SEO), which is outside this HTML/CSS pass. No console errors on any page.
+
+Issues opened: **#73** — restore keyboard focus after dynamic re-renders (`Save decision`, `Retry analysis`, and the apply success state). This needs JS focus management and was outside the HTML/CSS-only pass. It is labelled `frontend`, `bug`, `owner:amir` (Amir is not a GitHub assignee on this repo, so `owner:amir` is the existing assignment convention). No other issues were opened; inline validation/counters shipped in #26/#72.
