@@ -32,4 +32,5 @@ Format: `HH:MM  Who  Decision or finding, and why`
 HH:MM  Who  ...
 12:30  Warisha  BE-01: `gemini-3.8-flash` still returned 503, so pinned `gemini-3.1-flash-lite`; real eval on 3 applicants passed with 0/21 unverified quotes and 3.5s median latency.
 12:30  Warisha  BE-01: one PDF-backed submission completed live with status=done, score 85.0 and high priority; dashboard showed no MOCK badge. Local store set to file because SET-04 Supabase tables are not present yet.
+12:55  Aruba  DOC-01: confirmed the dev log was already in place with 9 pre-event decisions and 2 BE-01 findings, so kept the file and added this continuity entry instead of inventing timestamps.
 ```
