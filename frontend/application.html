@@ -221,6 +221,7 @@
       if (ev) {
         html += renderAlerts(ev);
         html += renderScorecardHero(a, ev);
+        html += '<p><button id="brief" type="button">Download interview brief (.md)</button></p>';
         html += `<h2>Key takeaways</h2>
           <div class="grid grid-2">
             <div class="card"><h3 style="margin-top:0">Strengths</h3>${list(ev.strengths)}</div>
@@ -270,7 +271,8 @@
 
       const deckBtn = $("#deck");
       if (deckBtn) deckBtn.onclick = () => withAuth(() => api.openDeck(a.id)).catch((e) => showError($("#error"), e));
-
+      const briefBtn = $("#brief");
+      if (briefBtn) briefBtn.onclick = () => withAuth(() => api.downloadBrief(a.id)).catch((e) => showError($("#error"), e));
       const retry = $("#retry");
       if (retry) {
         retry.onclick = async () => {

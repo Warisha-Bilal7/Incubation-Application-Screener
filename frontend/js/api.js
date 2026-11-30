@@ -68,6 +68,7 @@
     stats: () => request("GET", "/api/stats"),
     seed: (reset) => request("POST", "/api/dev/seed?reset=" + !!reset),
     openDeck: (id) => openBlob("/api/applications/" + encodeURIComponent(id) + "/deck", id + ".pdf", false),
+    downloadBrief: (id) => openBlob("/api/applications/" + encodeURIComponent(id) + "/brief", id + "-interview-brief.md", true),
     downloadCsv: (blind) => openBlob("/api/export.csv?blind=" + !!blind, "shortlist-export.csv", true),
   };
 })();
