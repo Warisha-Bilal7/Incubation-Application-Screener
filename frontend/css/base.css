@@ -382,6 +382,31 @@ textarea {
   resize: vertical;
 }
 
+.field-error {
+  display: block;
+  color: var(--low);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+.field-counter {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-counter.counter-over {
+  color: var(--low);
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--low);
+}
+
 .row {
   display: flex;
   gap: 12px;
