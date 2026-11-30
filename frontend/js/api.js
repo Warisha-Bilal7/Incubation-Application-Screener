@@ -2,14 +2,42 @@
 (function () {
   const base = () => (window.SHORTLIST && window.SHORTLIST.API_BASE) || "";
   const KEY = "shortlist_reviewer_key";
+  const TOKEN_KEY = "shortlist_access_token";
 
   const getKey = () => { try { return sessionStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
-  const setKey = (k) => { try { sessionStorage.setItem(KEY, k); } catch (e) {} };
+  const setKey = (k) => {
+    try {
+      if (k) sessionStorage.setItem(KEY, k);
+      else sessionStorage.removeItem(KEY);
+    } catch (e) {}
+  };
 
-  // Reviewer auth: a Supabase access token (window.SHORTLIST_TOKEN) wins, else the shared reviewer key.
+  const getToken = () => {
+    if (window.SHORTLIST_TOKEN) return window.SHORTLIST_TOKEN;
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  };
+
+  const setToken = (t) => {
+    window.SHORTLIST_TOKEN = t || "";
+    try {
+      if (t) sessionStorage.setItem(TOKEN_KEY, t);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+  };
+
+  const clearAuth = () => {
+    window.SHORTLIST_TOKEN = "";
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(KEY);
+    } catch (e) {}
+  };
+
+  // Reviewer auth: a Supabase access token in sessionStorage wins, else the shared reviewer key.
   function authHeaders(extra) {
     const h = Object.assign({}, extra);
-    if (window.SHORTLIST_TOKEN) h["Authorization"] = "Bearer " + window.SHORTLIST_TOKEN;
+    const token = getToken();
+    if (token) h["Authorization"] = "Bearer " + token;
     else if (getKey()) h["X-Reviewer-Key"] = getKey();
     return h;
   }
@@ -52,6 +80,7 @@
 
   window.api = {
     getKey, setKey,
+    getToken, setToken, clearAuth,
     health: () => request("GET", "/api/health"),
     rubric: () => request("GET", "/api/rubric"),
     // payload = object with the form fields; file = optional File (PDF)

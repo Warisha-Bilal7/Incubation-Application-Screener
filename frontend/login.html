@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reviewer sign in · Shortlist</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <header class="site">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.5" width="12" height="2.2" rx="1.1" fill="currentColor"/>
+          <rect x="2" y="6.9" width="8.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.85"/>
+          <rect x="2" y="11.3" width="5.5" height="2.2" rx="1.1" fill="currentColor" opacity="0.7"/>
+          <path d="M10.2 11.4L11.6 12.8L14.2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>Shortlist</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="apply.html">Apply</a>
+      <a href="dashboard.html">Reviewer dashboard</a>
+    </nav>
+    <div class="header-right">
+      <span id="mode"></span>
+    </div>
+  </header>
+
+  <main>
+    <div class="auth-wrap">
+      <div class="card auth-card">
+        <h1>Reviewer sign in</h1>
+        <p class="muted" style="margin:0 0 18px">Sign in with your reviewer account to view applications and record decisions.</p>
+
+        <div id="notice" class="ok" hidden></div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div id="mode-info" class="decision-current" hidden></div>
+
+        <div id="signed-in-panel" hidden>
+          <p style="margin:0 0 14px">You already have an active reviewer session.</p>
+          <div class="row">
+            <a id="continue-link" class="btn primary" href="dashboard.html">Go to reviewer dashboard</a>
+            <button id="switch-account" type="button">Sign out</button>
+          </div>
+        </div>
+
+        <form id="login-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="reviewer@incubator.org" required>
+
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+
+          <div class="row" style="margin-top:20px">
+            <button id="submit" class="primary" type="submit" style="width:100%">Sign in</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const { $, esc, getHealth, safeNextUrl, showError } = ui;
+    const params = new URLSearchParams(location.search);
+    const nextUrl = safeNextUrl(params.get("next"));
+    let supabaseClient = null;
+    let healthCache = null;
+
+    if (params.get("logged_out") === "1") {
+      $("#notice").textContent = "You have been signed out.";
+      $("#notice").hidden = false;
+    }
+
+    function friendlyAuthError(err) {
+      const raw = err && err.message ? String(err.message) : String(err || "Sign-in failed.");
+      if (/invalid login credentials/i.test(raw)) {
+        return "Incorrect email or password. Please check your credentials and try again.";
+      }
+      if (/email not confirmed/i.test(raw)) {
+        return "Your email address is not confirmed yet. Check your inbox before signing in.";
+      }
+      return raw;
+    }
+
+    async function init() {
+      healthCache = await getHealth().catch(() => null);
+      const cfg = window.SHORTLIST || {};
+      const sbUrl = (cfg.SUPABASE_URL || (healthCache && healthCache.supabase_url) || "").trim();
+      const sbAnon = (cfg.SUPABASE_ANON_KEY || (healthCache && healthCache.supabase_anon_key) || "").trim();
+
+      if (healthCache && healthCache.auth_mode === "key" && !(sbUrl && sbAnon)) {
+        const info = $("#mode-info");
+        info.innerHTML = 'Server is running in reviewer-key mode (<code>AUTH_MODE=key</code>). Open the <a href="' + esc(nextUrl) + '">reviewer dashboard</a> to enter the shared key.';
+        info.hidden = false;
+      } else if (healthCache && healthCache.auth_mode === "none" && !(sbUrl && sbAnon)) {
+        const info = $("#mode-info");
+        info.innerHTML = 'Server is running in open local mode (<code>AUTH_MODE=none</code>). You can go straight to the <a href="' + esc(nextUrl) + '">reviewer dashboard</a>.';
+        info.hidden = false;
+      }
+
+      if (api.getToken() && params.get("logged_out") !== "1") {
+        $("#continue-link").setAttribute("href", nextUrl);
+        $("#signed-in-panel").hidden = false;
+        $("#login-form").hidden = true;
+      }
+
+      $("#switch-account").addEventListener("click", () => {
+        api.clearAuth();
+        $("#signed-in-panel").hidden = true;
+        $("#login-form").hidden = false;
+        $("#notice").textContent = "You have been signed out.";
+        $("#notice").hidden = false;
+      });
+
+      function getClient() {
+        if (supabaseClient) return supabaseClient;
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          throw new Error("Could not load authentication library. Check your network connection and reload.");
+        }
+        if (!sbUrl || !sbAnon) {
+          throw new Error("Supabase login is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in config.js or server environment.");
+        }
+        supabaseClient = window.supabase.createClient(sbUrl, sbAnon, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        return supabaseClient;
+      }
+
+      $("#login-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        $("#error").hidden = true;
+        $("#notice").hidden = true;
+
+        const email = $("#email").value.trim();
+        const password = $("#password").value;
+        if (!email || !password) {
+          showError($("#error"), new Error("Please enter both your email and password."));
+          return;
+        }
+
+        const btn = $("#submit");
+        btn.disabled = true;
+        btn.textContent = "Signing in…";
+        try {
+          const client = getClient();
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) {
+            throw new Error(friendlyAuthError(error));
+          }
+          const token = data && data.session && data.session.access_token;
+          if (!token) {
+            throw new Error("Sign-in succeeded, but no access token was returned.");
+          }
+          api.setToken(token);
+          location.replace(nextUrl);
+        } catch (err) {
+          showError($("#error"), new Error(friendlyAuthError(err)));
+          $("#password").value = "";
+          $("#password").focus();
+          btn.disabled = false;
+          btn.textContent = "Sign in";
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

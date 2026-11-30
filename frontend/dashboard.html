@@ -30,6 +30,7 @@
     </nav>
     <div class="header-right">
       <span id="mode"></span>
+      <button id="logout" type="button" class="btn-header" hidden>Log out</button>
     </div>
   </header>
   <main>
@@ -68,7 +69,7 @@
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const { $, esc, priorityBadge, statusLabel, withAuth, showError } = ui;
+    const { $, esc, priorityBadge, statusLabel, withAuth, setupLogout, showError } = ui;
     let timer;
     let initialLoaded = false;
 
@@ -158,6 +159,7 @@
       if ($("#q").value.trim()) params.q = $("#q").value.trim();
       try {
         const data = await withAuth(() => api.list(params));
+        setupLogout();
         initialLoaded = true;
         const hasFilters = Boolean($("#priority").value || $("#q").value.trim());
         renderItems(data.items, hasFilters);
