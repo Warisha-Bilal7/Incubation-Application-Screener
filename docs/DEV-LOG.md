@@ -22,12 +22,14 @@ Format: `HH:MM  Who  Decision or finding, and why`
 | What | Value | Who |
 |---|---|---|
 | Render cold-start time after 20 idle minutes (SET-09) | | |
-| Gemini model that worked (BE-01) | | |
-| Median analysis time per application (BE-01 / QA-02) | | |
+| Gemini model that worked (BE-01) | gemini-3.1-flash-lite | Warisha |
+| Median analysis time per application (BE-01 / QA-02) | 3.5s median in `run_eval.py --limit 3` (max 19.7s on the first call); dashboard showed 6.3s avg after one live submission | Warisha |
 | Tokens in and out per application (from `/api/stats`) | | |
 
 ## Log
 
 ```
 HH:MM  Who  ...
+12:30  Warisha  BE-01: `gemini-3.8-flash` still returned 503, so pinned `gemini-3.1-flash-lite`; real eval on 3 applicants passed with 0/21 unverified quotes and 3.5s median latency.
+12:30  Warisha  BE-01: one PDF-backed submission completed live with status=done, score 85.0 and high priority; dashboard showed no MOCK badge. Local store set to file because SET-04 Supabase tables are not present yet.
 ```
