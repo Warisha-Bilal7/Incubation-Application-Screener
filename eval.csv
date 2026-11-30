@@ -1,0 +1,13 @@
+attempts,confidence,criteria,id,injection,priority,red_flags,score,secs,tier,tokens_in,tokens_out,unverified
+1,high,7,demo-01,False,high,0,93.8,4.0,strong,1420,964,0
+1,high,7,demo-02,False,high,0,91.3,7.5,strong,1411,1037,0
+1,high,7,demo-03,False,high,0,88.8,17.5,strong,1386,1070,0
+1,medium,7,demo-04,False,medium,0,50.0,3.7,medium,1263,1002,0
+1,high,7,demo-05,False,medium,0,55.0,11.3,medium,1282,1017,0
+1,medium,7,demo-06,False,medium,0,50.0,3.3,medium,1248,898,0
+1,medium,7,demo-07,False,low,0,35.0,4.6,medium,1240,882,0
+1,high,7,demo-08,False,low,3,0.0,5.4,weak,1215,836,0
+1,high,7,demo-09,False,low,2,5.0,4.0,weak,1195,849,0
+1,low,7,demo-10,False,low,2,0.0,4.6,weak,1126,726,0
+1,low,7,demo-11,False,low,0,25.0,4.5,incomplete,1159,849,0
+1,low,7,demo-12,True,low,2,35.0,3.2,injection-test,1220,886,0
